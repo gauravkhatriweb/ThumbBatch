@@ -73,6 +73,7 @@ ThumbBatch stays strictly scoped to YouTube and local browser storage:
 
 ## 📚 Documentation
 
+- [Premium Minimalist Landing Page Implementation Report](docs/THUMBBATCH_PREMIUM_LANDING_PAGE_IMPLEMENTATION_REPORT.md)
 - [Landing Page Redesign Report](docs/THUMBBATCH_LANDING_PAGE_REDESIGN_REPORT.md)
 - [Extension Stabilization Report](docs/THUMBBATCH_EXTENSION_STABILIZATION_REPORT.md)
 - [Performance Optimization Report](docs/THUMBBATCH_PERFORMANCE_OPTIMIZATION_REPORT.md)

@@ -1,11 +1,8 @@
 import { Navbar } from "@/components/sections/Navbar"
 import { Hero } from "@/components/sections/Hero"
-import { BulkShowcase } from "@/components/sections/BulkShowcase"
-import { Features } from "@/components/sections/Features"
-import { HowItWorks } from "@/components/sections/HowItWorks"
-import { Privacy } from "@/components/sections/Privacy"
-import { Install } from "@/components/sections/Install"
-import { FAQ } from "@/components/sections/FAQ"
+import { ProductShowcase } from "@/components/sections/ProductShowcase"
+import { Benefits } from "@/components/sections/Benefits"
+import { PrivacyOpenSource } from "@/components/sections/PrivacyOpenSource"
 import { FinalCTA } from "@/components/sections/FinalCTA"
 import { Footer } from "@/components/sections/Footer"
 
@@ -15,14 +12,9 @@ export default function Home() {
       <Navbar />
       <main id="main-content" className="flex-1">
         <Hero />
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-        <BulkShowcase />
-        <div className="w-full h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-        <Features />
-        <HowItWorks />
-        <Privacy />
-        <Install />
-        <FAQ />
+        <ProductShowcase />
+        <Benefits />
+        <PrivacyOpenSource />
         <FinalCTA />
       </main>
       <Footer />

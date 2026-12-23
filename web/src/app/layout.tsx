@@ -17,26 +17,25 @@ const geistMono = Geist_Mono({
 const SITE_URL = "https://thumb-batch.vercel.app";
 
 export const viewport: Viewport = {
-  themeColor: "#09090B",
+  themeColor: "#08080A",
   colorScheme: "dark",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ThumbBatch — Download YouTube Thumbnails in Bulk, Privately",
+    default: "ThumbBatch — Every thumbnail. One simple workflow.",
     template: "%s | ThumbBatch",
   },
   description:
-    "Free, open-source Chrome extension to scan entire YouTube channels, pick verified thumbnail quality and format (JPG, PNG, WebP), and download bulk ZIP archives locally with zero backend or tracking.",
+    "Collect, select, and download YouTube thumbnails in batches. Free, fast, open source, and built to run locally in Chrome with no account required.",
   keywords: [
     "YouTube thumbnail downloader",
     "bulk YouTube thumbnails",
-    "YouTube channel thumbnail extractor",
+    "download YouTube thumbnails",
+    "YouTube channel thumbnails",
     "Chrome extension",
-    "Manifest V3",
-    "download YouTube thumbnails ZIP",
-    "privacy-first Chrome extension",
+    "open source Chrome extension",
   ],
   authors: [{ name: "Gaurav Khatri", url: "https://github.com/gauravkhatriweb" }],
   creator: "Gaurav Khatri",
@@ -54,16 +53,16 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: "ThumbBatch",
-    title: "ThumbBatch — Download YouTube Thumbnails in Bulk, Privately",
+    title: "ThumbBatch — Every thumbnail. One simple workflow.",
     description:
-      "Scan entire YouTube channels, choose verified resolution & format, and export clean ZIP archives locally in Chrome. Free, MIT open source, zero tracking.",
+      "Collect, select, and download YouTube thumbnails in batches. Free, fast, and open source.",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ThumbBatch — Download YouTube Thumbnails in Bulk, Privately",
+    title: "ThumbBatch — Every thumbnail. One simple workflow.",
     description:
-      "Scan full YouTube channels, choose verified thumbnail quality (JPG, PNG, WebP), and package local ZIP archives in Chrome. Free & open source.",
+      "Collect, select, and download YouTube thumbnails in batches. Free, fast, and open source.",
   },
   robots: {
     index: true,
@@ -88,7 +87,7 @@ const softwareApplicationJsonLd = {
   codeRepository: "https://github.com/gauravkhatriweb/ThumbBatch",
   license: "https://opensource.org/licenses/MIT",
   description:
-    "Open-source Manifest V3 Chrome extension for scanning YouTube channels, selecting verified thumbnail resolutions and formats (JPG, PNG, WebP), and downloading local ZIP archives with zero backend or tracking.",
+    "Free, open-source Chrome extension for collecting, selecting, and downloading YouTube thumbnails in batches.",
   offers: {
     "@type": "Offer",
     price: "0",
@@ -108,7 +107,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} dark`}>
-      <body className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-accent/30 selection:text-white">
+      <body className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-white/20 selection:text-white">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-foreground focus:text-background focus:text-sm focus:font-semibold"
