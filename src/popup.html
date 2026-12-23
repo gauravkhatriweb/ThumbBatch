@@ -14,7 +14,7 @@
         <span class="logo">ThumbBatch</span>
       </div>
       <div id="bulk-header-controls" class="hidden">
-        <span id="bulk-title">Found 0</span>
+        <span id="bulk-title">0 thumbnails</span>
         <div class="bulk-actions">
           <button id="btn-select-all" type="button" class="text-btn">Select All</button>
           <button id="btn-deselect-all" type="button" class="text-btn">Deselect All</button>
@@ -22,11 +22,11 @@
       </div>
     </header>
 
-    <!-- Active Background Scan Banner -->
+    <!-- Active Background Collection Banner -->
     <div id="active-scan-banner" class="scan-banner hidden" role="status">
       <div class="scan-banner-info">
-        <strong id="banner-title">Scan active</strong>
-        <span id="banner-subtitle">0 discovered</span>
+        <strong id="banner-title">Collection active</strong>
+        <span id="banner-subtitle">0 thumbnails collected</span>
       </div>
       <button id="btn-open-panel-banner" type="button" class="banner-btn">Open Panel</button>
     </div>
@@ -37,40 +37,39 @@
         <div class="skeleton"></div>
       </div>
 
-      <!-- Error State -->
+      <!-- Friendly Empty / Error State -->
       <div id="error-state" class="hidden state-message" role="alert">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <p id="error-text">No YouTube video detected.</p>
-        <span class="subtext" id="error-subtext">Navigate to a video or channel.</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <p id="error-text">Open a YouTube video or channel.</p>
+        <span class="subtext" id="error-subtext">Visit any YouTube page to collect thumbnails.</span>
       </div>
 
-      <!-- Single Video UI -->
+      <!-- Single Video Mode -->
       <div id="single-ui" class="hidden">
         <div class="preview-container">
           <img id="single-image" alt="YouTube thumbnail preview">
-          <div id="single-fallback-badge" class="pill-badge pill-fallback hidden">Fallback</div>
-          <div id="resolution-badge" class="pill-badge">Verifying...</div>
+          <div id="single-fallback-badge" class="pill-badge pill-fallback hidden">Next best size</div>
+          <div id="resolution-badge" class="pill-badge">Loading...</div>
           <div id="single-unavailable-overlay" class="preview-unavailable hidden">
-            <span id="single-unavailable-text">Selected quality unavailable</span>
+            <span id="single-unavailable-text">That quality isn't available for this video.</span>
           </div>
         </div>
 
-        <!-- Quality & Format Controls -->
-        <div class="quality-controls" aria-label="Thumbnail quality and format options">
+        <div class="quality-controls" aria-label="Image quality and format">
           <div class="quality-row">
             <label class="field-group">
-              <span class="field-label">Quality</span>
-              <select id="single-quality-select" class="compact-select" aria-label="Select thumbnail quality">
+              <span class="field-label">Image Quality</span>
+              <select id="single-quality-select" class="compact-select" aria-label="Image quality">
                 <option value="best">Best Available</option>
                 <option value="max">Maximum Quality</option>
-                <option value="hd">HD (1280×720+)</option>
+                <option value="hd">HD (1280×720)</option>
                 <option value="sd">SD (640×480)</option>
                 <option value="standard">Standard (480×360)</option>
               </select>
             </label>
             <label class="field-group field-format">
               <span class="field-label">Format</span>
-              <select id="single-format-select" class="compact-select" aria-label="Select output format">
+              <select id="single-format-select" class="compact-select" aria-label="Image format">
                 <option value="original">Original</option>
                 <option value="jpg">JPG</option>
                 <option value="png">PNG</option>
@@ -82,74 +81,74 @@
           <div class="quality-meta-row">
             <label class="checkbox-label" id="single-fallback-label">
               <input id="single-fallback-toggle" type="checkbox" checked>
-              <span>Fallback if unavailable</span>
+              <span>Use next best size if unavailable</span>
             </label>
             <span id="single-size-hint" class="size-hint"></span>
           </div>
 
-          <p id="single-availability-summary" class="availability-summary"></p>
+          <p id="single-availability-summary" class="availability-summary hidden"></p>
         </div>
 
         <div class="action-row">
-          <button id="btn-download" type="button" class="primary-btn">Download</button>
-          <button id="btn-copy" type="button" class="icon-btn" title="Copy selected thumbnail to clipboard" aria-label="Copy selected thumbnail to clipboard">
+          <button id="btn-download" type="button" class="primary-btn">Download Thumbnail</button>
+          <button id="btn-copy" type="button" class="icon-btn" title="Copy thumbnail to clipboard" aria-label="Copy thumbnail to clipboard">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
           </button>
         </div>
       </div>
 
-      <!-- Channel Launcher UI (Full Channel Persistent Extraction via Side Panel) -->
+      <!-- Channel Launcher Mode (Clean, Effortless Entry) -->
       <div id="channel-ui" class="hidden">
         <div class="channel-card">
           <div class="channel-card-head">
-            <span class="channel-tag">Channel Detected</span>
-            <h2 id="popup-channel-name" class="channel-title">YouTube Channel</h2>
-            <p id="popup-channel-sub" class="channel-sub">Automatically scroll and collect every available thumbnail without a 50-video cap.</p>
+            <span class="channel-tag">YouTube Channel</span>
+            <h2 id="popup-channel-name" class="channel-title">Ready to collect thumbnails?</h2>
+            <p id="popup-channel-sub" class="channel-sub">Choose what to collect, then open the side panel to browse and download thumbnails.</p>
           </div>
 
-          <div class="channel-targets" role="radiogroup" aria-label="Content type to scan">
+          <div class="channel-targets" role="radiogroup" aria-label="Channel content to collect">
             <button type="button" class="ch-target active" role="radio" aria-checked="true" data-target="videos">Videos</button>
             <button type="button" class="ch-target" role="radio" aria-checked="false" data-target="shorts">Shorts</button>
             <button type="button" class="ch-target" role="radio" aria-checked="false" data-target="streams">Live</button>
-            <button type="button" class="ch-target" role="radio" aria-checked="false" data-target="all">All Tabs</button>
+            <button type="button" class="ch-target" role="radio" aria-checked="false" data-target="all">All</button>
           </div>
 
           <button id="btn-scan-entire-channel" type="button" class="primary-btn full-width">
-            Scan Entire Channel
+            Scan Channel
           </button>
 
           <button id="btn-quick-visible" type="button" class="secondary-btn full-width">
-            Quick Grab Currently Loaded Only
+            Just visible thumbnails on this page
           </button>
         </div>
       </div>
 
-      <!-- Bulk Video UI (Quick visible mode — no 50-video limit) -->
+      <!-- Quick Visible Page Mode (Search, Playlists, Home Feed) -->
       <div id="bulk-ui" class="hidden">
         <div class="bulk-panel-callout">
-          <span>Want auto-scrolling &amp; pause/resume?</span>
-          <button id="btn-switch-to-panel" type="button" class="text-btn accent-link">Open Scanner Panel &rarr;</button>
+          <span>Collecting a large list?</span>
+          <button id="btn-switch-to-panel" type="button" class="text-btn accent-link">Open Side Panel &rarr;</button>
         </div>
         <div id="bulk-empty" class="hidden state-message">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-          <p>No videos detected yet.</p>
-          <span class="subtext">Scroll to load videos, open a channel, or launch the Scanner Panel.</span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <p>No thumbnails found yet.</p>
+          <span class="subtext">Scroll down on YouTube or open the Side Panel to scan the full page.</span>
         </div>
         <div id="bulk-grid" class="grid-container" role="group" aria-label="Thumbnails on current page"></div>
       </div>
     </main>
 
-    <!-- Bulk Footer -->
+    <!-- Quick Visible Bulk Footer -->
     <footer id="bulk-footer" class="hidden">
       <div class="bulk-quality-bar">
-        <select id="bulk-quality-select" class="compact-select" aria-label="Bulk download quality">
+        <select id="bulk-quality-select" class="compact-select" aria-label="Image quality">
           <option value="best">Best Available</option>
           <option value="max">Maximum Quality</option>
-          <option value="hd">HD (1280×720+)</option>
+          <option value="hd">HD (1280×720)</option>
           <option value="sd">SD (640×480)</option>
           <option value="standard">Standard (480×360)</option>
         </select>
-        <select id="bulk-format-select" class="compact-select compact-format" aria-label="Bulk output format">
+        <select id="bulk-format-select" class="compact-select compact-format" aria-label="Image format">
           <option value="original">Original</option>
           <option value="jpg">JPG</option>
           <option value="png">PNG</option>
@@ -159,7 +158,7 @@
       <div class="bulk-fallback-row">
         <label class="checkbox-label">
           <input id="bulk-fallback-toggle" type="checkbox" checked>
-          <span>Fallback if unavailable</span>
+          <span>Use next best size if unavailable</span>
         </label>
         <span id="bulk-fallback-count" class="size-hint"></span>
       </div>
@@ -169,7 +168,7 @@
         </div>
       </div>
       <button id="btn-download-all" type="button" class="primary-btn full-width">
-        <span id="btn-download-all-text">Download 0 thumbnails — Best Available</span>
+        <span id="btn-download-all-text">Download Selected (0)</span>
       </button>
     </footer>
 

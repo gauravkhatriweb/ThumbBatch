@@ -44,6 +44,7 @@ import {
   recordNetworkStats,
   recordExportMetrics
 } from './lib/perf-metrics.js';
+import { toFriendlyError, formatThumbnailCount } from './lib/friendly-messages.js';
 
 const SETTINGS_KEY = 'thumbbatch_settings';
 const SESSION_SNAPSHOT_KEY = 'thumbbatch_active_session';
@@ -724,8 +725,8 @@ async function launchCurrentTabScan(targetTab) {
 
   session.status = SCAN_STATUS.SCANNING;
   session.statusMessage = targetTab === 'videos'
-    ? 'Scanning channel...'
-    : `Scanning channel (${formatTabLabel(targetTab)})...`;
+    ? 'Scanning your channel...'
+    : `Scanning ${formatTabLabel(targetTab).toLowerCase()}...`;
   broadcastSummary();
 
   try {
@@ -758,7 +759,7 @@ async function pauseScan() {
     // Tab may already be gone
   }
   session.status = SCAN_STATUS.PAUSED;
-  session.statusMessage = `Scanning paused (${session.counts.discovered} videos discovered).`;
+  session.statusMessage = `${formatThumbnailCount(session.counts.discovered)} collected so far.`;
   broadcastSummary({ immediatePersist: true });
   return { ok: true };
 }
@@ -839,7 +840,7 @@ async function stopScan() {
   ) {
     session.status = SCAN_STATUS.STOPPED;
     markScanFinished(session.metrics);
-    session.statusMessage = `Scanning stopped (${session.counts.discovered} videos collected).`;
+    session.statusMessage = `${formatThumbnailCount(session.counts.discovered)} collected.`;
   }
   broadcastSummary({ immediatePersist: true });
   return { ok: true };
@@ -899,8 +900,7 @@ async function handleScannerEvent(msg) {
 
     if (addedCount > 0) {
       recordDiscoveryMilestone(session.metrics, session.counts.discovered);
-      const thumbNoun = session.counts.discovered === 1 ? 'thumbnail' : 'thumbnails';
-      session.statusMessage = `Scanning channel... ${session.counts.discovered.toLocaleString()} ${thumbNoun} discovered`;
+      session.statusMessage = `${formatThumbnailCount(session.counts.discovered)} collected.`;
       enqueueVerification(newlyAdded);
       scheduleSessionPersist();
       broadcast({
@@ -951,12 +951,10 @@ async function handleScannerEvent(msg) {
     markScanFinished(session.metrics);
     if (msg.event === 'END_OF_FEED') {
       session.status = SCAN_STATUS.COMPLETED;
-      const thumbNoun = session.counts.discovered === 1 ? 'thumbnail' : 'thumbnails';
-      session.statusMessage = `End of feed reached — ${session.counts.discovered.toLocaleString()} ${thumbNoun} discovered.`;
+      session.statusMessage = `${formatThumbnailCount(session.counts.discovered)} ready to download.`;
     } else {
       session.status = SCAN_STATUS.COMPLETED_STALLED;
-      const thumbNoun = session.counts.discovered === 1 ? 'thumbnail' : 'thumbnails';
-      session.statusMessage = msg.message || `End of loadable feed reached — ${session.counts.discovered.toLocaleString()} ${thumbNoun} discovered.`;
+      session.statusMessage = msg.message || `${formatThumbnailCount(session.counts.discovered)} ready to download.`;
     }
     broadcastSummary({ immediatePersist: true });
     return;
@@ -1034,14 +1032,17 @@ function reconcileExportDownloadStates() {
   if (anyInterrupted) {
     if (allCancelled) {
       ex.phase = 'cancelled';
+      ex.errorCode = 'USER_CANCELED';
       ex.message = 'Download cancelled.';
     } else {
       ex.phase = 'error';
-      ex.message = firstError ? `Download failed (${firstError}).` : 'Download failed.';
+      ex.errorCode = firstError || 'DOWNLOAD_FAILED';
+      ex.message = toFriendlyError(firstError, 'Your download could not be completed. Try again.');
     }
   } else {
     ex.phase = 'completed';
-    ex.message = ex.completionDetail ? `Download completed — ${ex.completionDetail}` : 'Download completed';
+    ex.errorCode = null;
+    ex.message = ex.completionDetail ? `Download completed — ${ex.completionDetail}` : 'Download completed.';
   }
   return true;
 }
@@ -1104,7 +1105,8 @@ async function startBulkZipExport({
     partTotal: Math.max(1, Math.ceil(itemsToExport.length / 250)),
     downloadIds: [],
     completionDetail: '',
-    message: `Downloading 0 of ${itemsToExport.length}`
+    errorCode: null,
+    message: `Preparing your download (0 of ${itemsToExport.length})...`
   };
   broadcastSummary();
 
@@ -1169,14 +1171,16 @@ async function startBulkZipExport({
     } else {
       session.exportState.active = false;
       session.exportState.phase = 'error';
-      session.exportState.message = res?.error || 'Download failed.';
+      session.exportState.errorCode = res?.error || 'EXPORT_FAILED';
+      session.exportState.message = toFriendlyError(res?.error, 'Some thumbnails could not be downloaded. Try again.');
     }
     broadcastSummary({ immediatePersist: true });
     return res;
   } catch (err) {
     session.exportState.active = false;
     session.exportState.phase = 'error';
-    session.exportState.message = err?.message || 'Download failed unexpectedly.';
+    session.exportState.errorCode = err?.message || 'EXPORT_EXCEPTION';
+    session.exportState.message = toFriendlyError(err, 'Some thumbnails could not be downloaded. Try again.');
     broadcastSummary({ immediatePersist: true });
     return { ok: false, error: session.exportState.message };
   }
@@ -1339,14 +1343,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         session.exportState.failed = msg.failed;
         session.exportState.partCurrent = msg.partCurrent;
         session.exportState.partTotal = msg.partTotal;
-        const partNote = msg.partTotal > 1 ? ` · Part ${msg.partCurrent}/${msg.partTotal}` : '';
+        const partNote = msg.partTotal > 1 ? ` (Part ${msg.partCurrent} of ${msg.partTotal})` : '';
         if (msg.phase === 'zipping') {
-          session.exportState.message = msg.partTotal > 1
-            ? `Preparing ZIP (Part ${msg.partCurrent}/${msg.partTotal})...`
-            : 'Preparing ZIP...';
+          session.exportState.message = `Preparing your download${partNote}...`;
         } else {
-          const fbNote = msg.fallbackUsed > 0 ? ` (${msg.fallbackUsed} fallback)` : '';
-          session.exportState.message = `Downloading ${msg.completed} of ${msg.total}${fbNote}${partNote}`;
+          session.exportState.message = `Processing thumbnails (${msg.completed.toLocaleString()} of ${msg.total.toLocaleString()})${partNote}`;
         }
         broadcast({
           type: 'EXPORT_PROGRESS',

@@ -5,6 +5,7 @@
 import { isYouTubeUrl, extractVideoId, parseChannelUrl } from './lib/youtube.js';
 import { buildSingleThumbnailFilename, escapeHtml } from './lib/filename.js';
 import { computeGridArrowTarget } from './lib/grid-keyboard.js';
+import { formatThumbnailCount, toFriendlyError } from './lib/friendly-messages.js';
 import {
   QUALITY_PRESETS,
   QUALITY_PRESET_CONFIG,
@@ -202,7 +203,7 @@ async function hydrateSessionStateAndBanner() {
     UI.bannerTitle.textContent = isActive
       ? `Scanning ${s.channelName}...`
       : `${s.channelName}`;
-    UI.bannerSubtitle.textContent = `${s.counts.discovered.toLocaleString()} discovered · ${s.counts.loaded.toLocaleString()} loaded`;
+    UI.bannerSubtitle.textContent = `${formatThumbnailCount(s.counts.discovered)} collected`;
     UI.activeScanBanner.classList.remove('hidden');
   }
 }
@@ -405,8 +406,8 @@ async function renderSingleVideo() {
   UI.btnCopy.disabled = true;
   UI.singleQualitySelect.disabled = true;
   UI.singleFormatSelect.disabled = true;
-  UI.resBadge.textContent = 'Checking qualities...';
-  UI.singleAvailabilitySummary.textContent = 'Probing YouTube thumbnail variants...';
+  UI.resBadge.textContent = 'Checking sizes...';
+  UI.singleAvailabilitySummary.classList.add('hidden');
   setView('single');
 
   // Probe all 4 variants concurrently & cache full verified bytes for zero-fetch switching/download/copy
@@ -458,10 +459,13 @@ function annotateSingleQualityDropdown(inventory) {
 }
 
 function renderAvailabilitySummary(inventory) {
-  const availStr = inventory.available.map((a) => `${a.width}×${a.height}`).join(' · ');
-  const unavailNames = inventory.unavailable.map((u) => u.variant.replace('default', ''));
-  const unavailStr = unavailNames.length > 0 ? ` · Missing: ${unavailNames.join(', ')}` : '';
-  UI.singleAvailabilitySummary.textContent = `Available: ${availStr}${unavailStr}`;
+  const sizes = inventory.available.map((a) => `${a.width}×${a.height}`);
+  if (sizes.length > 0) {
+    UI.singleAvailabilitySummary.textContent = `Available sizes: ${sizes.join(' · ')}`;
+    UI.singleAvailabilitySummary.classList.remove('hidden');
+  } else {
+    UI.singleAvailabilitySummary.classList.add('hidden');
+  }
 }
 
 function applySingleQualitySelection() {
@@ -507,7 +511,7 @@ function applySingleQualitySelection() {
   UI.singleImg.alt = `${currentState.videoTitle} thumbnail (${chosen.width}×${chosen.height})`;
   UI.resBadge.textContent = formatResolutionLabel(chosen.variant, chosen.width, chosen.height);
   if (selection.usedFallback) {
-    UI.singleFallbackBadge.textContent = `Fallback · ${chosen.variant.replace('default', '')}`;
+    UI.singleFallbackBadge.textContent = 'Next best size';
     UI.singleFallbackBadge.classList.remove('hidden');
   } else {
     UI.singleFallbackBadge.classList.add('hidden');
@@ -795,7 +799,7 @@ async function renderBulkVideos(tabId) {
     // Progressively probe visible quick-bulk items with Range probes to display honest per-card dimensions
     probeQuickBulkItemsInBackground(currentState.bulkItems);
   } catch (err) {
-    showError('Could not scan page.', err?.message || 'Unable to inspect YouTube DOM.');
+    showError('Could not read this page.', toFriendlyError(err, 'Try refreshing YouTube and opening ThumbBatch again.'));
   }
 }
 
@@ -839,10 +843,10 @@ function updateQuickBulkCardBadge(videoId) {
   badge.classList.remove('hidden', 'is-fallback');
   if (sel.ok && sel.selected) {
     const compact = formatCompactBadge(sel.selected.width, sel.selected.height);
-    badge.textContent = sel.usedFallback ? `↳ ${compact}` : compact;
+    badge.textContent = compact;
     if (sel.usedFallback) badge.classList.add('is-fallback');
   } else {
-    badge.textContent = sel.reason === 'preferred_quality_unavailable' ? 'No match' : 'Unavailable';
+    badge.textContent = 'Unavailable';
     badge.classList.add('is-fallback');
   }
 }
@@ -855,10 +859,6 @@ function refreshQuickBulkQualityBadges() {
 
 function updateBulkUI() {
   const count = currentState.selectedIds.size;
-  const presetCfg = QUALITY_PRESET_CONFIG[currentState.qualityPreset] || QUALITY_PRESET_CONFIG.best;
-  const fmtTag = currentState.outputFormat === OUTPUT_FORMATS.ORIGINAL
-    ? ''
-    : ` · ${OUTPUT_FORMAT_META[currentState.outputFormat].shortLabel}`;
 
   let fallbackNeeded = 0;
   let strictMissing = 0;
@@ -874,15 +874,17 @@ function updateBulkUI() {
   }
 
   if (fallbackNeeded > 0) {
-    UI.bulkFallbackCount.textContent = `${fallbackNeeded} via fallback`;
+    UI.bulkFallbackCount.textContent = `${fallbackNeeded} next best size`;
   } else if (strictMissing > 0) {
-    UI.bulkFallbackCount.textContent = `${strictMissing} skipped`;
+    UI.bulkFallbackCount.textContent = `${strictMissing} unavailable`;
   } else {
     UI.bulkFallbackCount.textContent = '';
   }
 
-  UI.bulkTitle.textContent = `Found ${currentState.bulkItems.length}`;
-  UI.btnDownloadAllText.textContent = `Download ${count} thumbnails — ${presetCfg.shortLabel}${fmtTag}`;
+  UI.bulkTitle.textContent = formatThumbnailCount(currentState.bulkItems.length);
+  UI.btnDownloadAllText.textContent = count > 0
+    ? `Download Selected (${count.toLocaleString()})`
+    : 'Select thumbnails to download';
   UI.btnDownloadAll.disabled = count === 0;
 }
 
@@ -967,7 +969,7 @@ async function downloadBulk() {
   UI.btnDeselectAll.disabled = true;
   UI.bulkProgressWrap.classList.remove('hidden');
   UI.bulkProgressFill.style.width = '12%';
-  UI.btnDownloadAllText.textContent = `Downloading 0 of ${selectedItems.length}...`;
+  UI.btnDownloadAllText.textContent = 'Preparing your download...';
 
   const res = await chrome.runtime.sendMessage({
     type: 'BULK_EXPORT_ZIP',
@@ -977,48 +979,43 @@ async function downloadBulk() {
     qualityPreset: currentState.qualityPreset,
     allowFallback: currentState.allowFallback,
     outputFormat: currentState.outputFormat
-  }).catch((err) => ({ ok: false, error: err?.message || 'Download failed' }));
+  }).catch((err) => ({ ok: false, error: toFriendlyError(err, 'Download failed. Try again.') }));
 
   const resetOnError = (msg) => {
     UI.btnDownloadAll.disabled = false;
     UI.btnSelectAll.disabled = false;
     UI.btnDeselectAll.disabled = false;
     UI.bulkProgressWrap.classList.add('hidden');
-    UI.btnDownloadAllText.textContent = msg;
-    announce(msg);
+    UI.btnDownloadAllText.textContent = toFriendlyError(msg, 'Download failed. Try again.');
+    announce(UI.btnDownloadAllText.textContent);
   };
 
   if (!res?.ok) {
-    resetOnError(res?.error || 'Download failed — Retry');
+    resetOnError(res?.error || 'Download failed. Try again.');
     return;
   }
 
-  // Wait for Chrome to confirm final write before announcing "Download completed"
+  // Wait for Chrome to confirm final write before announcing "Download completed."
   if (res.downloadState === 'saving' && Array.isArray(res.downloadIds) && res.downloadIds.length > 0) {
     UI.bulkProgressFill.style.width = '90%';
-    UI.btnDownloadAllText.textContent = 'Saving ZIP...';
+    UI.btnDownloadAllText.textContent = 'Preparing your download...';
     const outcomes = await Promise.all(
       res.downloadIds.map((id) => waitForChromeDownloadCompletion(id, null))
     );
     const interrupted = outcomes.find((o) => o.state === 'interrupted');
     if (interrupted) {
-      const msg = interrupted.error === 'USER_CANCELED' ? 'Download cancelled' : 'Download failed';
-      resetOnError(msg);
+      resetOnError(interrupted.error || 'Download failed.');
       return;
     }
   } else if (res.downloadState === 'cancelled' || res.downloadState === 'error') {
-    resetOnError(res.message || 'Download failed');
+    resetOnError(res.message || 'Download failed.');
     return;
   }
 
   UI.bulkProgressFill.style.width = '100%';
   UI.btnDownloadAll.classList.add('success');
-  const extras = [];
-  if (res.fallbackUsed > 0) extras.push(`${res.fallbackUsed} fallback`);
-  if (res.failed > 0) extras.push(`${res.failed} skipped`);
-  const note = extras.length > 0 ? ` (${extras.join(', ')})` : '';
-  UI.btnDownloadAllText.textContent = `Download completed (${res.succeeded})${note}`;
-  announce(`Download completed. ${res.succeeded} thumbnails saved.`);
+  UI.btnDownloadAllText.textContent = `Download completed (${res.succeeded.toLocaleString()})`;
+  announce(`Download completed. ${formatThumbnailCount(res.succeeded)} saved.`);
   setTimeout(() => window.close(), 1500);
 }
 

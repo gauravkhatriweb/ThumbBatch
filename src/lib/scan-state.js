@@ -99,6 +99,7 @@ export function createScanSession(overrides = {}) {
       partTotal: 1,
       downloadIds: [],
       completionDetail: '',
+      errorCode: null,
       message: ''
     }
   };

@@ -1,14 +1,19 @@
-// High-performance Persistent Side Panel controller for ThumbBatch.
-// Uses a true Virtualized 2-Column Windowed Grid with keyed DOM node reconciliation
-// (constant ~16-28 mounted DOM cards even for 5,000+ videos, zero image flicker during live scans!),
-// decoupled selection state, quality/format controls, and live performance telemetry.
+// Streamlined, user-friendly Persistent Side Panel controller for ThumbBatch.
+// Preserves the high-performance Virtualized 2-Column Grid (constant O(1) DOM cards for 3,000+ videos),
+// keyed card reconciliation, keyboard grid navigation, drag-and-drop, and background download engine
+// while presenting a calm, progressive 3-phase interface (Before Scan -> During Scan -> After Scan).
 
 import { SCAN_STATUS, THUMB_STATUS } from './lib/scan-state.js';
 import { QUALITY_PRESETS, QUALITY_PRESET_CONFIG } from './lib/thumbnail-resolver.js';
-import { OUTPUT_FORMATS, OUTPUT_FORMAT_META } from './lib/image-format.js';
+import { OUTPUT_FORMATS } from './lib/image-format.js';
 import { computeVirtualWindow } from './lib/virtual-grid.js';
 import { computeGridArrowTarget } from './lib/grid-keyboard.js';
 import { buildSingleThumbnailFilename } from './lib/filename.js';
+import {
+  formatThumbnailCount,
+  formatDownloadButtonLabel,
+  toFriendlyError
+} from './lib/friendly-messages.js';
 
 const ROW_HEIGHT = 132;
 const GRID_GAP = 10;
@@ -20,36 +25,52 @@ const UI = {
   channelContext: document.getElementById('channel-context'),
   btnRefreshTab: document.getElementById('btn-refresh-tab'),
   btnToggleSettings: document.getElementById('btn-toggle-settings'),
+  btnCloseSettings: document.getElementById('btn-close-settings'),
   settingsDrawer: document.getElementById('settings-drawer'),
   safetyLimitSelect: document.getElementById('safety-limit-select'),
   concurrencySelect: document.getElementById('concurrency-select'),
   perfSummaryLine: document.getElementById('perf-summary-line'),
 
+  // Phase 1: Before scanning
+  welcomeView: document.getElementById('welcome-view'),
+  welcomeHeading: document.getElementById('welcome-heading'),
+  welcomeSubtext: document.getElementById('welcome-subtext'),
   targetPills: Array.from(document.querySelectorAll('.target-pill')),
   btnScanChannel: document.getElementById('btn-scan-channel'),
+  exposedTotalNote: document.getElementById('exposed-total-note'),
+
+  // Phase 2 & 3: Active workspace
+  workspaceTop: document.getElementById('workspace-top'),
+  statusDot: document.getElementById('status-dot'),
+  statusTitle: document.getElementById('status-title'),
+  statusMessage: document.getElementById('status-message'),
   btnPause: document.getElementById('btn-pause'),
   btnResume: document.getElementById('btn-resume'),
   btnStop: document.getElementById('btn-stop'),
-  secondaryActions: document.getElementById('secondary-actions'),
   btnScanAgain: document.getElementById('btn-scan-again'),
   btnClearResults: document.getElementById('btn-clear-results'),
-
-  statusDot: document.getElementById('status-dot'),
-  statusTitle: document.getElementById('status-title'),
-  feedBadge: document.getElementById('feed-badge'),
-  statusMessage: document.getElementById('status-message'),
   scanProgressTrack: document.getElementById('scan-progress-track'),
   scanProgressFill: document.getElementById('scan-progress-fill'),
-  metricDiscovered: document.getElementById('metric-discovered'),
-  metricLoaded: document.getElementById('metric-loaded'),
-  metricUnavailable: document.getElementById('metric-unavailable'),
-  metricSelected: document.getElementById('metric-selected'),
-  exposedTotalNote: document.getElementById('exposed-total-note'),
+
   limitBanner: document.getElementById('limit-banner'),
   limitBannerText: document.getElementById('limit-banner-text'),
   btnContinueUnlimited: document.getElementById('btn-continue-unlimited'),
 
+  clearConfirmBanner: document.getElementById('clear-confirm-banner'),
+  clearConfirmText: document.getElementById('clear-confirm-text'),
+  btnConfirmClear: document.getElementById('btn-confirm-clear'),
+  btnCancelClear: document.getElementById('btn-cancel-clear'),
+
+  collectionSummaryRow: document.getElementById('collection-summary-row'),
+  metricDiscovered: document.getElementById('metric-discovered'),
+  metricSelected: document.getElementById('metric-selected'),
+  unavailablePill: document.getElementById('unavailable-pill'),
+  metricUnavailable: document.getElementById('metric-unavailable'),
+  btnSelectAll: document.getElementById('btn-select-all'),
+  btnDeselectAll: document.getElementById('btn-deselect-all'),
+
   filterBar: document.getElementById('filter-bar'),
+  filterTabsRow: document.getElementById('filter-tabs-row'),
   filterTabs: Array.from(document.querySelectorAll('.filter-tab')),
   countAll: document.getElementById('count-all'),
   countVideos: document.getElementById('count-videos'),
@@ -57,10 +78,6 @@ const UI = {
   countStreams: document.getElementById('count-streams'),
   searchInput: document.getElementById('search-input'),
   thumbStatusFilter: document.getElementById('thumb-status-filter'),
-  selectionSummary: document.getElementById('selection-summary'),
-  btnSelectAll: document.getElementById('btn-select-all'),
-  btnDeselectAll: document.getElementById('btn-deselect-all'),
-  btnSelectPage: document.getElementById('btn-select-page'),
 
   resultsMain: document.getElementById('results-main'),
   emptyPlaceholder: document.getElementById('empty-placeholder'),
@@ -96,12 +113,11 @@ const panelState = {
   thumbFilter: 'all',
   searchQuery: '',
 
-  // Virtual window state (decoupled from DOM elements)
   totalFiltered: 0,
   windowStartIndex: -1,
   windowEndIndex: -1,
   visibleItems: [],
-  mountedCards: new Map(), // videoId -> HTMLElement (keyed reuse prevents image flicker!)
+  mountedCards: new Map(),
   filteredQualityStats: null,
   lastClickedFilteredIndex: null,
   lastAnnouncedStatus: '',
@@ -166,7 +182,7 @@ function connectBackgroundPort() {
       setTimeout(connectBackgroundPort, 1000);
     });
   } catch {
-    // Ignore
+    // Ignore reconnect errors during shutdown
   }
 }
 
@@ -219,8 +235,13 @@ async function refreshActiveTabContext() {
     if (!isRunning && !hasExistingResults) {
       UI.channelName.textContent = meta.channelName || 'ThumbBatch';
       UI.channelContext.textContent = meta.isChannel
-        ? `${meta.channelHandle || 'Channel'} · Active tab: ${capitalize(meta.activeTab)}`
-        : 'YouTube listing page (non-channel)';
+        ? (meta.channelHandle || 'YouTube channel')
+        : 'YouTube page ready';
+
+      UI.welcomeHeading.textContent = 'Ready to collect thumbnails?';
+      UI.welcomeSubtext.textContent = meta.isChannel
+        ? `Choose what to collect from ${meta.channelName}, then click Scan Channel.`
+        : 'Click Scan Channel to collect thumbnails from this YouTube page.';
 
       if (meta.isChannel && ['videos', 'shorts', 'streams'].includes(meta.activeTab)) {
         setSelectedTarget(meta.activeTab);
@@ -234,7 +255,9 @@ async function refreshActiveTabContext() {
     }
   } else if (!isRunning && !hasExistingResults) {
     UI.channelName.textContent = 'ThumbBatch';
-    UI.channelContext.textContent = 'Open a YouTube channel to scan';
+    UI.channelContext.textContent = 'Open a YouTube channel to begin';
+    UI.welcomeHeading.textContent = 'Open a YouTube channel';
+    UI.welcomeSubtext.textContent = 'Navigate to any YouTube channel in Chrome, then click Scan Channel.';
   }
 }
 
@@ -257,18 +280,25 @@ function updateTargetPillAvailability(meta) {
     }
     const available = meta.availableTabs.includes(target);
     pill.disabled = !available;
-    pill.title = available ? `Scan ${capitalize(target)} tab` : `This channel has no ${capitalize(target)} tab`;
+    pill.title = available ? `Collect ${capitalize(target)}` : `No ${capitalize(target)} tab on this channel`;
   });
+}
+
+function setSettingsOpen(open) {
+  UI.settingsDrawer.classList.toggle('hidden', !open);
+  UI.btnToggleSettings.setAttribute('aria-expanded', String(open));
+  if (open) renderPerfTelemetry();
 }
 
 function bindListeners() {
   UI.btnRefreshTab.addEventListener('click', refreshActiveTabContext);
 
   UI.btnToggleSettings.addEventListener('click', () => {
-    const open = UI.settingsDrawer.classList.toggle('hidden') === false;
-    UI.btnToggleSettings.setAttribute('aria-expanded', String(open));
-    if (open) renderPerfTelemetry();
+    const currentlyHidden = UI.settingsDrawer.classList.contains('hidden');
+    setSettingsOpen(currentlyHidden);
   });
+
+  UI.btnCloseSettings.addEventListener('click', () => setSettingsOpen(false));
 
   UI.safetyLimitSelect.addEventListener('change', async () => {
     const val = UI.safetyLimitSelect.value ? Number.parseInt(UI.safetyLimitSelect.value, 10) : null;
@@ -280,7 +310,7 @@ function bindListeners() {
     await chrome.runtime.sendMessage({ type: 'UPDATE_SETTINGS', concurrency: val });
   });
 
-  // Virtualized scroll handler throttled via requestAnimationFrame
+  // Virtualized scroll handler throttled cleanly via requestAnimationFrame (smooth at 3,000+ items)
   UI.resultsMain.addEventListener('scroll', () => {
     if (panelState.scrollRafPending) return;
     panelState.scrollRafPending = true;
@@ -298,7 +328,6 @@ function bindListeners() {
     UI.resultsMain.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // Session-consistent Quality, Format & Fallback controls
   UI.exportQualitySelect.addEventListener('change', async () => {
     const res = await chrome.runtime.sendMessage({
       type: 'UPDATE_SETTINGS',
@@ -345,6 +374,8 @@ function bindListeners() {
   });
 
   UI.btnScanChannel.addEventListener('click', async () => {
+    setSettingsOpen(false);
+    hideClearConfirm();
     resetVirtualScroll();
     UI.exportResultNote.classList.add('hidden');
     const maxItems = UI.safetyLimitSelect.value ? Number.parseInt(UI.safetyLimitSelect.value, 10) : null;
@@ -373,6 +404,7 @@ function bindListeners() {
   });
 
   UI.btnScanAgain.addEventListener('click', async () => {
+    hideClearConfirm();
     resetVirtualScroll();
     UI.exportResultNote.classList.add('hidden');
     const maxItems = UI.safetyLimitSelect.value ? Number.parseInt(UI.safetyLimitSelect.value, 10) : null;
@@ -383,15 +415,20 @@ function bindListeners() {
     });
   });
 
-  UI.btnClearResults.addEventListener('click', async () => {
-    resetVirtualScroll();
-    panelState.filteredQualityStats = null;
-    UI.searchInput.value = '';
-    panelState.searchQuery = '';
-    UI.exportResultNote.classList.add('hidden');
-    await chrome.runtime.sendMessage({ type: 'CLEAR_RESULTS' });
-    await refreshActiveTabContext();
+  // Destructive action guard: confirm inline before clearing collected thumbnails
+  UI.btnClearResults.addEventListener('click', () => {
+    const count = panelState.summary?.counts?.discovered || 0;
+    if (count === 0) {
+      executeClearResults();
+      return;
+    }
+    UI.clearConfirmText.textContent = `Clear ${formatThumbnailCount(count)}?`;
+    UI.clearConfirmBanner.classList.remove('hidden');
+    UI.btnCancelClear.focus();
   });
+
+  UI.btnCancelClear.addEventListener('click', hideClearConfirm);
+  UI.btnConfirmClear.addEventListener('click', executeClearResults);
 
   UI.filterTabs.forEach((tab) => {
     tab.addEventListener('click', async () => {
@@ -433,7 +470,7 @@ function bindListeners() {
       selected: true
     });
     await syncVirtualWindow({ force: true });
-    if (res?.ok) announce(`Selected all matching thumbnails. ${res.selectedCount} total selected.`);
+    if (res?.ok) announce(`All matching thumbnails selected. ${formatThumbnailCount(res.selectedCount)} selected.`);
   });
 
   UI.btnDeselectAll.addEventListener('click', async () => {
@@ -446,22 +483,11 @@ function bindListeners() {
       selected: false
     });
     await syncVirtualWindow({ force: true });
-    if (res?.ok) announce(`Deselected matching thumbnails. ${res.selectedCount} total selected.`);
-  });
-
-  UI.btnSelectPage.addEventListener('click', async () => {
-    const ids = panelState.visibleItems.map((i) => i.id);
-    if (ids.length === 0) return;
-    const res = await chrome.runtime.sendMessage({
-      type: 'SET_SELECTION_BATCH',
-      ids,
-      selected: true
-    });
-    await syncVirtualWindow({ force: true });
-    if (res?.ok) announce(`Selected ${ids.length} visible thumbnails. ${res.selectedCount} total selected.`);
+    if (res?.ok) announce(`Selection cleared. ${formatThumbnailCount(res.selectedCount)} selected.`);
   });
 
   UI.btnDownloadZip.addEventListener('click', async () => {
+    hideClearConfirm();
     UI.exportResultNote.classList.add('hidden');
     await chrome.runtime.sendMessage({
       type: 'BULK_EXPORT_ZIP',
@@ -476,6 +502,30 @@ function bindListeners() {
   UI.btnCancelExport.addEventListener('click', async () => {
     await chrome.runtime.sendMessage({ type: 'CANCEL_EXPORT' });
   });
+}
+
+function hideClearConfirm() {
+  UI.clearConfirmBanner.classList.add('hidden');
+}
+
+async function executeClearResults() {
+  hideClearConfirm();
+  resetVirtualScroll();
+  panelState.filteredQualityStats = null;
+  panelState.filterType = 'all';
+  panelState.thumbFilter = 'all';
+  panelState.searchQuery = '';
+  UI.searchInput.value = '';
+  UI.thumbStatusFilter.value = 'all';
+  UI.exportResultNote.classList.add('hidden');
+  UI.filterTabs.forEach((t) => {
+    const active = t.dataset.filter === 'all';
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', String(active));
+  });
+  await chrome.runtime.sendMessage({ type: 'CLEAR_RESULTS' });
+  await refreshActiveTabContext();
+  announce('Collected thumbnails cleared.');
 }
 
 function resetVirtualScroll() {
@@ -508,13 +558,19 @@ function renderSummary() {
 
   const hasResults = s.counts.discovered > 0;
   const active = isScanActive(s.status);
-  const paused = s.status === SCAN_STATUS.PAUSED || s.status === SCAN_STATUS.LIMIT_REACHED || s.status === SCAN_STATUS.OFFLINE;
+  const paused =
+    s.status === SCAN_STATUS.PAUSED ||
+    s.status === SCAN_STATUS.LIMIT_REACHED ||
+    s.status === SCAN_STATUS.OFFLINE;
+  const showWelcome = !hasResults && !active && !paused && s.status === SCAN_STATUS.IDLE;
 
-  if (hasResults || active || paused || s.status !== SCAN_STATUS.IDLE) {
+  UI.welcomeView.classList.toggle('hidden', !showWelcome);
+  UI.workspaceTop.classList.toggle('hidden', showWelcome);
+  UI.resultsMain.classList.toggle('hidden', showWelcome);
+
+  if (!showWelcome) {
     UI.channelName.textContent = s.channelName || 'ThumbBatch';
-    const tabLabel = s.scanMode === 'all'
-      ? `All Tabs (Current: ${capitalize(s.activeTab)})`
-      : capitalize(s.activeTab);
+    const tabLabel = s.scanMode === 'all' ? 'All tabs' : capitalize(s.activeTab);
     UI.channelContext.textContent = `${s.channelHandle ? `${s.channelHandle} · ` : ''}${tabLabel}`;
   }
 
@@ -526,27 +582,28 @@ function renderSummary() {
     UI.targetPills.forEach((p) => { p.disabled = false; });
   }
 
-  UI.btnScanChannel.classList.toggle('hidden', active || paused);
+  // Contextual action hierarchy: only display buttons relevant to the current phase
   UI.btnPause.classList.toggle('hidden', !active);
   UI.btnResume.classList.toggle('hidden', !paused);
   UI.btnStop.classList.toggle('hidden', !active && !paused);
-  UI.secondaryActions.classList.toggle('hidden', !hasResults && !s.endOfFeedReached);
+  UI.btnScanAgain.classList.toggle('hidden', active || paused);
+  UI.btnClearResults.classList.toggle('hidden', active || (!hasResults && !s.endOfFeedReached));
 
   const statusMap = {
     [SCAN_STATUS.IDLE]: ['Ready', 'status-idle'],
-    [SCAN_STATUS.STARTING]: ['Starting Scan...', 'status-scanning'],
-    [SCAN_STATUS.SWITCHING_TAB]: ['Switching Tab...', 'status-scanning'],
-    [SCAN_STATUS.SCANNING]: ['Scanning Channel...', 'status-scanning'],
-    [SCAN_STATUS.PAUSED]: ['Scanning Paused', 'status-paused'],
-    [SCAN_STATUS.LIMIT_REACHED]: ['Safety Limit Reached', 'status-paused'],
-    [SCAN_STATUS.COMPLETED]: ['Scan Complete', 'status-done'],
-    [SCAN_STATUS.COMPLETED_STALLED]: ['Feed Exhausted', 'status-done'],
-    [SCAN_STATUS.STOPPED]: ['Scanning Stopped', 'status-idle'],
-    [SCAN_STATUS.NAVIGATED_AWAY]: ['Navigated Away', 'status-paused'],
-    [SCAN_STATUS.TAB_CLOSED]: ['Tab Closed', 'status-paused'],
-    [SCAN_STATUS.RESTRICTED]: ['Restricted / Empty', 'status-error'],
-    [SCAN_STATUS.OFFLINE]: ['Network Offline', 'status-error'],
-    [SCAN_STATUS.ERROR]: ['Scan Error', 'status-error']
+    [SCAN_STATUS.STARTING]: ['Starting scan...', 'status-scanning'],
+    [SCAN_STATUS.SWITCHING_TAB]: ['Opening next tab...', 'status-scanning'],
+    [SCAN_STATUS.SCANNING]: ['Scanning your channel...', 'status-scanning'],
+    [SCAN_STATUS.PAUSED]: ['Scanning paused', 'status-paused'],
+    [SCAN_STATUS.LIMIT_REACHED]: ['Paused at limit', 'status-paused'],
+    [SCAN_STATUS.COMPLETED]: ['All thumbnails are ready', 'status-done'],
+    [SCAN_STATUS.COMPLETED_STALLED]: ['Collection complete', 'status-done'],
+    [SCAN_STATUS.STOPPED]: ['Scanning stopped', 'status-idle'],
+    [SCAN_STATUS.NAVIGATED_AWAY]: ['Paused — page changed', 'status-paused'],
+    [SCAN_STATUS.TAB_CLOSED]: ['YouTube tab closed', 'status-paused'],
+    [SCAN_STATUS.RESTRICTED]: ['No public thumbnails found', 'status-error'],
+    [SCAN_STATUS.OFFLINE]: ['Connection lost', 'status-error'],
+    [SCAN_STATUS.ERROR]: ['Could not scan this page', 'status-error']
   };
 
   const [label, dotClass] = statusMap[s.status] || ['Ready', 'status-idle'];
@@ -567,15 +624,8 @@ function renderSummary() {
     }
   }
 
-  UI.feedBadge.classList.toggle('hidden', !s.endOfFeedReached);
-  UI.feedBadge.textContent = s.status === SCAN_STATUS.COMPLETED_STALLED ? 'End of loadable feed' : 'End of feed reached';
-
-  const showProgressBar = active || s.endOfFeedReached;
-  UI.scanProgressTrack.classList.toggle('hidden', !showProgressBar);
-  if (s.endOfFeedReached) {
-    UI.scanProgressFill.className = 'scan-progress-fill done';
-    UI.scanProgressFill.style.width = '100%';
-  } else if (active) {
+  UI.scanProgressTrack.classList.toggle('hidden', !active);
+  if (active) {
     const canShowExactPct =
       s.exposedTotal &&
       !s.exposedTotal.isApproximate &&
@@ -593,7 +643,7 @@ function renderSummary() {
 
   if (s.status === SCAN_STATUS.LIMIT_REACHED) {
     UI.limitBanner.classList.remove('hidden');
-    UI.limitBannerText.textContent = `Paused at configured cap (${s.maxItems} videos).`;
+    UI.limitBannerText.textContent = `Paused at your ${s.maxItems.toLocaleString()}-video limit.`;
   } else {
     UI.limitBanner.classList.add('hidden');
   }
@@ -608,15 +658,13 @@ function renderPerfTelemetry() {
   const m = panelState.summary?.metrics;
   if (!m) return;
   const parts = [];
-  if (m.timeToFirstThumbnailMs != null) parts.push(`1st: ${m.timeToFirstThumbnailMs}ms`);
+  if (m.timeToFirstThumbnailMs != null) parts.push(`First: ${m.timeToFirstThumbnailMs}ms`);
   if (m.timeTo50ThumbnailsMs != null) parts.push(`50: ${m.timeTo50ThumbnailsMs}ms`);
   if (m.timeTo250ThumbnailsMs != null) parts.push(`250: ${m.timeTo250ThumbnailsMs}ms`);
   if (m.timeTo500ThumbnailsMs != null) parts.push(`500: ${m.timeTo500ThumbnailsMs}ms`);
-  if (m.networkRequests > 0 || m.cacheHits > 0) parts.push(`HTTP: ${m.networkRequests} (cache hits: ${m.cacheHits})`);
-  if (m.zipCreationMs > 0) parts.push(`ZIP: ${m.zipCreationMs}ms`);
-  if (m.domCardsSkipped > 0) parts.push(`DOM skipped: ${m.domCardsSkipped}`);
-  parts.push(`Mounted DOM: ${panelState.mountedCards.size}`);
-  UI.perfSummaryLine.textContent = parts.length > 0 ? parts.join(' · ') : 'Perf: waiting for scan...';
+  if (m.networkRequests > 0 || m.cacheHits > 0) parts.push(`Requests: ${m.networkRequests} (reused: ${m.cacheHits})`);
+  if (m.zipCreationMs > 0) parts.push(`Archive: ${m.zipCreationMs}ms`);
+  UI.perfSummaryLine.textContent = parts.length > 0 ? parts.join(' · ') : 'No scan data yet.';
 }
 
 function renderExposedTotalNote(exposedTotal) {
@@ -624,8 +672,7 @@ function renderExposedTotalNote(exposedTotal) {
     UI.exposedTotalNote.classList.add('hidden');
     return;
   }
-  const approxPrefix = exposedTotal.isApproximate ? 'approx. ' : '';
-  UI.exposedTotalNote.textContent = `YouTube channel header reports ${approxPrefix}${exposedTotal.raw} across all public uploads.`;
+  UI.exposedTotalNote.textContent = `Channel lists ${exposedTotal.isApproximate ? 'about ' : ''}${exposedTotal.raw}.`;
   UI.exposedTotalNote.classList.remove('hidden');
 }
 
@@ -633,19 +680,25 @@ function renderCountersOnly() {
   const s = panelState.summary;
   if (!s) return;
 
-  UI.metricDiscovered.textContent = s.counts.discovered.toLocaleString();
-  UI.metricLoaded.textContent = s.counts.loaded.toLocaleString();
-  UI.metricUnavailable.textContent = s.counts.unavailable.toLocaleString();
-  UI.metricSelected.textContent = s.counts.selected.toLocaleString();
-
-  UI.countAll.textContent = s.counts.discovered;
-  UI.countVideos.textContent = s.counts.byType.videos;
-  UI.countShorts.textContent = s.counts.byType.shorts;
-  UI.countStreams.textContent = s.counts.byType.streams;
-
   const hasItems = s.counts.discovered > 0;
+  UI.collectionSummaryRow.classList.toggle('hidden', !hasItems);
   UI.filterBar.classList.toggle('hidden', !hasItems);
   UI.exportFooter.classList.toggle('hidden', !hasItems);
+
+  UI.metricDiscovered.textContent = s.counts.discovered.toLocaleString();
+  UI.metricSelected.textContent = s.counts.selected.toLocaleString();
+  UI.metricUnavailable.textContent = s.counts.unavailable.toLocaleString();
+  UI.unavailablePill.classList.toggle('hidden', s.counts.unavailable === 0);
+  UI.thumbStatusFilter.classList.toggle('hidden', s.counts.unavailable === 0);
+
+  UI.countAll.textContent = s.counts.discovered.toLocaleString();
+  UI.countVideos.textContent = s.counts.byType.videos.toLocaleString();
+  UI.countShorts.textContent = s.counts.byType.shorts.toLocaleString();
+  UI.countStreams.textContent = s.counts.byType.streams.toLocaleString();
+
+  // Only show Videos/Shorts/Live tabs when more than one content type exists (keeps single-tab scans clean!)
+  const nonZeroTypes = ['videos', 'shorts', 'streams'].filter((t) => s.counts.byType[t] > 0).length;
+  UI.filterTabsRow.classList.toggle('hidden', nonZeroTypes <= 1);
 
   renderExportFooter();
 }
@@ -657,22 +710,22 @@ function renderExportFooter() {
   const ex = s.exportState;
   const preset = s.qualityPreset || QUALITY_PRESETS.BEST;
   const presetCfg = QUALITY_PRESET_CONFIG[preset] || QUALITY_PRESET_CONFIG.best;
-  const fmt = s.outputFormat || OUTPUT_FORMATS.ORIGINAL;
-  const fmtSuffix = fmt === OUTPUT_FORMATS.ORIGINAL ? '' : ` · ${OUTPUT_FORMAT_META[fmt].shortLabel}`;
 
   const qStats = panelState.filterType === 'all'
     ? s.qualityStats
     : (panelState.filteredQualityStats || s.qualityStats);
 
-  if (qStats && qStats.probedCount > 0) {
-    const parts = [];
-    parts.push(`${qStats.exactMatchCount.toLocaleString()} native`);
-    if (qStats.fallbackCount > 0) parts.push(`${qStats.fallbackCount.toLocaleString()} require fallback`);
-    if (qStats.strictSkippedCount > 0) parts.push(`${qStats.strictSkippedCount.toLocaleString()} missing ${presetCfg.shortLabel}`);
-    if (qStats.unavailableCount > 0) parts.push(`${qStats.unavailableCount.toLocaleString()} unavailable`);
-    if (qStats.pendingCount > 0) parts.push(`${qStats.pendingCount.toLocaleString()} checking`);
-    UI.qualityBreakdownNote.textContent = `${presetCfg.shortLabel}: ${parts.join(' · ')}`;
-    UI.qualityBreakdownNote.classList.toggle('has-fallback', qStats.fallbackCount > 0 || qStats.strictSkippedCount > 0);
+  // Only show a brief note when some thumbnails need a lower size or aren't available
+  if (qStats && qStats.probedCount > 0 && (qStats.fallbackCount > 0 || qStats.strictSkippedCount > 0)) {
+    const notes = [];
+    if (qStats.fallbackCount > 0) {
+      notes.push(`${qStats.fallbackCount.toLocaleString()} will use the next best available size`);
+    }
+    if (qStats.strictSkippedCount > 0) {
+      notes.push(`${qStats.strictSkippedCount.toLocaleString()} don't have ${presetCfg.shortLabel}`);
+    }
+    UI.qualityBreakdownNote.textContent = `${notes.join(' · ')}.`;
+    UI.qualityBreakdownNote.classList.add('has-fallback');
     UI.qualityBreakdownNote.classList.remove('hidden');
   } else {
     UI.qualityBreakdownNote.classList.add('hidden');
@@ -680,49 +733,41 @@ function renderExportFooter() {
 
   UI.exportProgressWrap.classList.toggle('hidden', !ex.active);
 
+  const selectedCount = panelState.filterType === 'all'
+    ? s.counts.selected
+    : (s.counts.selectedByType?.[panelState.filterType] ?? 0);
+
   if (ex.active) {
     const pct = ex.phase === 'zipping' || ex.phase === 'saving'
       ? (ex.phase === 'saving' ? 96 : 90)
       : (ex.total > 0 ? Math.floor((ex.completed / ex.total) * 88) : 0);
     UI.exportProgressFill.style.width = `${pct}%`;
-    const activeMsg = ex.message || `Downloading ${ex.completed} of ${ex.total}`;
-    UI.exportProgressText.textContent = activeMsg;
+    UI.exportProgressText.textContent = ex.message || 'Preparing your download...';
     UI.btnDownloadZip.disabled = true;
-    UI.btnDownloadZip.textContent = ex.phase === 'saving'
-      ? 'Saving ZIP...'
-      : ex.phase === 'zipping'
-        ? 'Preparing ZIP...'
-        : `Downloading ${ex.completed} of ${ex.total} — ${presetCfg.shortLabel}`;
+    UI.btnDownloadZip.textContent = formatDownloadButtonLabel(selectedCount, true, ex.completed, ex.total, ex.phase);
   } else {
-    const selectedCount = panelState.filterType === 'all'
-      ? s.counts.selected
-      : (s.counts.selectedByType?.[panelState.filterType] ?? 0);
-
     const effectiveCount =
       qStats && !s.allowFallback && preset !== QUALITY_PRESETS.BEST
         ? qStats.downloadableCount
         : selectedCount;
 
     UI.btnDownloadZip.disabled = selectedCount === 0 || (qStats && qStats.pendingCount === 0 && effectiveCount === 0);
-
-    const scopePrefix = panelState.filterType === 'all' ? '' : `${capitalize(panelState.filterType)} `;
-    const noun = selectedCount === 1 ? 'thumbnail' : 'thumbnails';
-    UI.btnDownloadZip.textContent = `Download ${selectedCount.toLocaleString()} ${scopePrefix}${noun} — ${presetCfg.shortLabel}${fmtSuffix}`;
+    UI.btnDownloadZip.textContent = formatDownloadButtonLabel(selectedCount, false, 0, 0, 'idle');
 
     if (ex.message) {
-      UI.exportResultNote.textContent = ex.message;
-      const isErr = ex.phase === 'error' || ex.phase === 'cancelled' || /fail|none|error|cancel|no selected/i.test(ex.message);
+      const isErr = ex.phase === 'error' || ex.phase === 'cancelled' || /fail|none|error|cancel|could not/i.test(ex.message);
+      UI.exportResultNote.textContent = isErr ? toFriendlyError(ex.message, ex.message) : ex.message;
       UI.exportResultNote.classList.toggle('is-error', isErr);
       UI.exportResultNote.classList.remove('hidden');
       if (ex.message !== panelState.lastAnnouncedExportMsg) {
         panelState.lastAnnouncedExportMsg = ex.message;
-        announce(ex.message);
+        announce(UI.exportResultNote.textContent);
       }
     }
   }
 }
 
-// --- True Virtualized Grid + Keyed DOM Node Reconciliation ---
+// --- Virtualized Grid + Keyed Node Reconciliation (Preserved untouched for 3,000+ speed) ---
 
 function scheduleVirtualRefresh() {
   if (panelState.refreshThrottleTimer) return;
@@ -751,7 +796,6 @@ async function syncVirtualWindow({ force = false } = {}) {
     overscanRows: OVERSCAN_ROWS
   });
 
-  // Skip IPC if the visible row range hasn't changed and this wasn't a forced refresh
   if (
     !force &&
     targetWin.startIndex === panelState.windowStartIndex &&
@@ -778,7 +822,6 @@ async function syncVirtualWindow({ force = false } = {}) {
   if (res.totalFiltered === 0) {
     UI.virtualViewport.classList.add('hidden');
     UI.virtualStatusBar.classList.add('hidden');
-    UI.emptyPlaceholder.classList.remove('hidden');
     panelState.mountedCards.clear();
     UI.thumbGrid.replaceChildren();
     panelState.visibleItems = [];
@@ -787,18 +830,16 @@ async function syncVirtualWindow({ force = false } = {}) {
 
     const totalDiscovered = panelState.summary?.counts?.discovered || 0;
     if (totalDiscovered > 0) {
-      UI.emptyTitle.textContent = 'No thumbnails match this filter';
-      UI.emptySubtext.textContent = 'Try clearing the search box or switching status/content-type filters.';
+      UI.emptyPlaceholder.classList.remove('hidden');
+      UI.emptyTitle.textContent = 'No matching thumbnails';
+      UI.emptySubtext.textContent = 'Try clearing your search or switching filters.';
     } else {
-      UI.emptyTitle.textContent = 'No thumbnails collected yet';
-      UI.emptySubtext.textContent = 'Open any YouTube channel and press Scan Entire Channel to extract all available thumbnails.';
+      UI.emptyPlaceholder.classList.add('hidden');
     }
-    UI.selectionSummary.textContent = '0 matching';
     renderExportFooter();
     return;
   }
 
-  // Recompute exact geometry against the authoritative totalFiltered count
   const exactWin = computeVirtualWindow({
     totalItems: res.totalFiltered,
     columns: COLUMNS,
@@ -811,7 +852,7 @@ async function syncVirtualWindow({ force = false } = {}) {
 
   UI.emptyPlaceholder.classList.add('hidden');
   UI.virtualViewport.classList.remove('hidden');
-  UI.virtualStatusBar.classList.remove('hidden');
+  UI.virtualStatusBar.classList.toggle('hidden', res.totalFiltered <= 12);
 
   UI.virtualViewport.style.height = `${exactWin.totalHeight}px`;
   UI.thumbGrid.style.transform = `translateY(${exactWin.offsetY}px)`;
@@ -822,23 +863,17 @@ async function syncVirtualWindow({ force = false } = {}) {
 
   reconcileMountedCards(res.items);
 
-  UI.selectionSummary.textContent = `${res.selectedInFilter.toLocaleString()} of ${res.totalFiltered.toLocaleString()} selected`;
   const shownStart = res.items.length > 0 ? res.startIndex + 1 : 0;
   const shownEnd = res.items.length > 0 ? res.startIndex + res.items.length : 0;
-  UI.windowIndicator.textContent = `Showing ${shownStart.toLocaleString()}–${shownEnd.toLocaleString()} of ${res.totalFiltered.toLocaleString()} (${panelState.mountedCards.size} in DOM)`;
+  UI.windowIndicator.textContent = `Viewing ${shownStart.toLocaleString()}–${shownEnd.toLocaleString()} of ${res.totalFiltered.toLocaleString()}`;
 
   renderExportFooter();
   renderPerfTelemetry();
 }
 
-/**
- * Keyed DOM reconciliation: reuses existing card DOM nodes by videoId so live scan batches
- * NEVER destroy or flicker already-mounted <img> elements!
- */
 function reconcileMountedCards(items) {
   const nextIds = new Set(items.map((i) => i.id));
 
-  // Unmount cards that scrolled outside the overscan window
   for (const [id, el] of panelState.mountedCards.entries()) {
     if (!nextIds.has(id)) {
       el.remove();
@@ -846,7 +881,6 @@ function reconcileMountedCards(items) {
     }
   }
 
-  // Mount or patch cards in exact visual order
   items.forEach((item, idx) => {
     let card = panelState.mountedCards.get(item.id);
     if (!card) {
@@ -873,9 +907,9 @@ function createCardElement(item) {
   card.setAttribute('role', 'checkbox');
   card.setAttribute('tabindex', '0');
   card.setAttribute('aria-checked', String(Boolean(item.selected)));
-  const qualityNote = item.qualityEval?.label ? ` · ${item.qualityEval.label}` : '';
+  const qualityNote = item.qualityEval?.badge ? ` · ${item.qualityEval.badge}` : '';
   card.setAttribute('aria-label', `${item.title}${qualityNote}`);
-  card.title = `${item.title} (${item.id})${qualityNote}`;
+  card.title = `${item.title}${qualityNote}`;
 
   const media = document.createElement('div');
   media.className = 'thumb-media';
@@ -964,9 +998,9 @@ function patchCardElement(card, item) {
   if (item.qualityEval?.url || item.resolvedUrl) {
     card.dataset.dragUrl = item.qualityEval?.url || item.resolvedUrl;
   }
-  const qualityNote = item.qualityEval?.label ? ` · ${item.qualityEval.label}` : '';
+  const qualityNote = item.qualityEval?.badge ? ` · ${item.qualityEval.badge}` : '';
   card.setAttribute('aria-label', `${item.title}${qualityNote}`);
-  card.title = `${item.title} (${item.id})${qualityNote}`;
+  card.title = `${item.title}${qualityNote}`;
   const qualityPill = card.querySelector('.thumb-quality-pill');
   applyQualityBadgeToElement(qualityPill, item.qualityEval);
   const caption = card.querySelector('.thumb-caption');
@@ -985,17 +1019,17 @@ function applyQualityBadgeToElement(badgeEl, qualityEval) {
   }
 
   if (qualityEval.ok && qualityEval.badge) {
-    badgeEl.textContent = qualityEval.usedFallback ? `↳ ${qualityEval.badge}` : qualityEval.badge;
+    badgeEl.textContent = qualityEval.badge;
     if (qualityEval.usedFallback) {
       badgeEl.classList.add('is-fallback');
-      badgeEl.title = `${qualityEval.fallbackReason || 'Fallback'} — using ${qualityEval.label}`;
+      badgeEl.title = `Using closest available size (${qualityEval.badge})`;
     } else {
       badgeEl.title = qualityEval.label;
     }
   } else {
-    badgeEl.textContent = qualityEval.badge || 'Unavailable';
+    badgeEl.textContent = 'Unavailable';
     badgeEl.classList.add('is-missing');
-    badgeEl.title = qualityEval.label || 'Unavailable';
+    badgeEl.title = 'Selected image quality is not available for this video';
   }
 }
 
@@ -1083,7 +1117,6 @@ async function handleCardKeydown(event, videoId, cardEl) {
 async function handleCardClick(event, videoId, cardEl) {
   const filteredIdx = Number.parseInt(cardEl.dataset.filteredIndex, 10);
 
-  // Shift+Click range selection works seamlessly across virtualized windows via background!
   if (
     event.shiftKey &&
     panelState.lastClickedFilteredIndex !== null &&
@@ -1103,7 +1136,7 @@ async function handleCardClick(event, videoId, cardEl) {
     });
     panelState.lastClickedFilteredIndex = filteredIdx;
     await syncVirtualWindow({ force: true });
-    if (res?.ok) announce(`Updated range selection. ${res.selectedCount} thumbnails selected.`);
+    if (res?.ok) announce(`${formatThumbnailCount(res.selectedCount)} selected.`);
     return;
   }
 

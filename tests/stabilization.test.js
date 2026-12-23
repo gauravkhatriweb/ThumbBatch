@@ -9,6 +9,16 @@ import { fileURLToPath } from 'node:url';
 import { computeGridArrowTarget, contrastRatio } from '../src/lib/grid-keyboard.js';
 import { inspectImageBytes } from '../src/lib/image-format.js';
 import { buildBulkEntryFilename, buildExportCsvManifest, escapeHtml, sanitizeFilenameSegment } from '../src/lib/filename.js';
+import { toFriendlyError, formatThumbnailCount, formatDownloadButtonLabel } from '../src/lib/friendly-messages.js';
+import {
+  createScanSession,
+  addDiscoveredItems,
+  getFilteredRange,
+  setSelectionForIds,
+  exportSessionSnapshot,
+  restoreSessionSnapshot
+} from '../src/lib/scan-state.js';
+import { computeVirtualWindow } from '../src/lib/virtual-grid.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -269,7 +279,9 @@ test('Download truth guard: never reports "Download completed" before Chrome con
 
   state = await mock.dispatchMessage({ type: 'GET_STATE' });
   assert.equal(state.summary.exportState.phase, 'error');
-  assert.match(state.summary.exportState.message, /FILE_NO_SPACE/);
+  assert.equal(state.summary.exportState.errorCode, 'FILE_NO_SPACE');
+  assert.match(state.summary.exportState.message, /storage space/i);
+  assert.doesNotMatch(state.summary.exportState.message, /FILE_NO_SPACE/);
   assert.equal(mock.revokedBlobUrls.length, 3, 'Blob URL must be revoked on write failure');
 
   // Scenario D: chrome.downloads.download fails immediately with runtime.lastError
@@ -516,4 +528,94 @@ test('Security, privacy, provenance, branded icons, and regression invariants ho
       assert.match(tag, /rel="noopener noreferrer"/, `${path.basename(tsxFile)} has target="_blank" missing rel="noopener noreferrer"`);
     }
   }
+});
+
+// --- 6. Stage 5: 3,000-Thumbnail Large-Collection Scale & UX Responsiveness ---
+
+test('3,000-thumbnail collection remains fast and mounts constant O(1) virtual cards across scroll, search, filter, selection, and MV3 recovery', () => {
+  const session = createScanSession({ channelName: 'Large Creator Channel', scanMode: 'all' });
+
+  const batch = Array.from({ length: 3000 }, (_, i) => ({
+    id: `vid${String(i).padStart(8, '0')}`,
+    title: i % 10 === 0 ? `Tutorial Episode ${i} — Design Systems` : `Channel Upload ${i}`,
+    contentType: i < 2400 ? 'videos' : i < 2850 ? 'shorts' : 'streams'
+  }));
+
+  const tAdd0 = performance.now();
+  const { addedCount } = addDiscoveredItems(session, batch, { autoSelect: true });
+  const addMs = performance.now() - tAdd0;
+
+  assert.equal(addedCount, 3000);
+  assert.equal(session.counts.discovered, 3000);
+  assert.equal(session.selectedIds.size, 3000);
+  assert.equal(session.counts.byType.videos, 2400);
+  assert.equal(session.counts.byType.shorts, 450);
+  assert.equal(session.counts.byType.streams, 150);
+  assert.ok(addMs < 250, `Expected <250ms to ingest 3,000 items, got ${addMs.toFixed(1)}ms`);
+
+  // Verify constant O(1) virtual window across top, middle, and bottom of a 3,000-thumbnail channel
+  for (const scrollTop of [0, 95000, 210000]) {
+    const win = computeVirtualWindow({
+      totalItems: 3000,
+      columns: 2,
+      rowHeight: 132,
+      gap: 10,
+      scrollTop,
+      viewportHeight: 620,
+      overscanRows: 3
+    });
+    const mountedCount = win.endIndex - win.startIndex + 1;
+    assert.ok(mountedCount <= 28, `Expected <=28 mounted DOM cards at scrollTop=${scrollTop}, got ${mountedCount}`);
+    const slice = getFilteredRange(session, { startIndex: win.startIndex, endIndex: win.endIndex });
+    assert.equal(slice.items.length, mountedCount);
+    assert.equal(slice.totalFiltered, 3000);
+  }
+
+  // Search across 3,000 items stays instantaneous
+  const tSearch0 = performance.now();
+  const searchRes = getFilteredRange(session, { query: 'Design Systems', startIndex: 0, endIndex: 25 });
+  const searchMs = performance.now() - tSearch0;
+  assert.equal(searchRes.totalFiltered, 300);
+  assert.ok(searchMs < 100, `Expected <100ms search across 3,000 items, got ${searchMs.toFixed(1)}ms`);
+
+  // Filter Shorts and deselect only Shorts while keeping Videos & Live selected
+  const shortsRange = getFilteredRange(session, { contentType: 'shorts', startIndex: 0, endIndex: 449 });
+  assert.equal(shortsRange.totalFiltered, 450);
+  setSelectionForIds(session, shortsRange.items.map((x) => x.id), false);
+  assert.equal(session.selectedIds.size, 2550);
+
+  // MV3 session snapshot & recovery round-trip preserves all 3,000 items and exact selection state
+  const snap = exportSessionSnapshot(session);
+  const restored = restoreSessionSnapshot(snap);
+  assert.equal(restored.counts.discovered, 3000);
+  assert.equal(restored.selectedIds.size, 2550);
+});
+
+// --- 7. Friendly User-Facing Copy & Simplified Extension UX Guards ---
+
+test('Friendly error translator and extension UI copy remain clear and free of raw technical jargon', () => {
+  assert.equal(toFriendlyError('USER_CANCELED'), 'Download cancelled.');
+  assert.match(toFriendlyError('FILE_NO_SPACE'), /storage space/i);
+  assert.match(toFriendlyError('NETWORK_FAILED'), /connection/i);
+  assert.match(toFriendlyError('FILE_ACCESS_DENIED'), /downloads folder/i);
+  assert.doesNotMatch(toFriendlyError('TypeError: Cannot read properties of undefined'), /TypeError|undefined/);
+
+  assert.equal(formatThumbnailCount(1), '1 thumbnail');
+  assert.equal(formatThumbnailCount(3000), '3,000 thumbnails');
+  assert.equal(formatDownloadButtonLabel(347, false, 0, 0, 'idle'), 'Download Selected (347)');
+  assert.equal(formatDownloadButtonLabel(0, false, 0, 0, 'idle'), 'Select thumbnails to download');
+  assert.equal(formatDownloadButtonLabel(347, true, 120, 347, 'downloading'), 'Preparing download (120 / 347)');
+
+  const sidepanelHtml = fs.readFileSync(path.join(ROOT, 'src/sidepanel.html'), 'utf8');
+  const sidepanelJs = fs.readFileSync(path.join(ROOT, 'src/sidepanel.js'), 'utf8');
+  const popupHtml = fs.readFileSync(path.join(ROOT, 'src/popup.html'), 'utf8');
+
+  assert.match(sidepanelHtml, /Ready to collect thumbnails\?/);
+  assert.match(sidepanelHtml, /Scan Channel/);
+  assert.match(sidepanelHtml, /Advanced Settings/);
+  assert.match(sidepanelHtml, /Download Selected/);
+  assert.match(sidepanelHtml, /clear-confirm-banner/);
+  assert.doesNotMatch(sidepanelJs, /in DOM\)/);
+  assert.doesNotMatch(popupHtml, /50-video/);
+  assert.doesNotMatch(sidepanelHtml, /429 rate limits/);
 });
