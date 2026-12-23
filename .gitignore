@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Logs and test artifacts
+*.log
+coverage/
+.nyc_output/
+
+# Build outputs
+dist/
+build/
+*.zip
+*.crx
+*.pem
+
+# Editor state
+.vscode/
+.idea/

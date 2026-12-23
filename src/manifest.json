@@ -1,24 +1,33 @@
 {
   "manifest_version": 3,
   "name": "ThumbBatch",
-  "version": "1.0.0",
-  "description": "Bulk YouTube thumbnails. One click.",
+  "version": "2.0.0",
+  "description": "Full-channel & bulk YouTube thumbnail extractor. Local, private, one click.",
   "action": {
     "default_popup": "popup.html",
     "default_title": "ThumbBatch"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
   },
   "permissions": [
     "activeTab",
     "scripting",
     "downloads",
-    "clipboardWrite"
+    "clipboardWrite",
+    "sidePanel",
+    "offscreen",
+    "storage",
+    "alarms"
   ],
   "host_permissions": [
-    "*://i.ytimg.com/*",
-    "*://img.youtube.com/*"
+    "*://www.youtube.com/*",
+    "*://m.youtube.com/*",
+    "*://i.ytimg.com/*"
   ],
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "background.js",
+    "type": "module"
   },
   "icons": {
     "16": "icons/icon16.png",

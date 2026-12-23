@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThumbBatch — Full Channel Scanner</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div id="panel-app">
+    <!-- Top Header -->
+    <header class="sp-header">
+      <div class="sp-brand">
+        <span class="sp-logo-badge" aria-hidden="true">TB</span>
+        <div class="sp-brand-text">
+          <h1 id="channel-name" class="sp-channel-name">ThumbBatch</h1>
+          <div class="sp-channel-meta">
+            <span id="channel-context" class="sp-context-text">Open a YouTube channel to scan</span>
+          </div>
+        </div>
+      </div>
+      <div class="sp-header-actions">
+        <button id="btn-refresh-tab" class="icon-btn" type="button" title="Detect current tab" aria-label="Detect current tab">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+        </button>
+        <button id="btn-toggle-settings" class="icon-btn" type="button" title="Scanner settings" aria-label="Scanner settings" aria-expanded="false">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Settings (Safety Cap, Concurrency & Live Performance Telemetry) -->
+    <section id="settings-drawer" class="sp-settings hidden" aria-label="Scanner Settings">
+      <div class="sp-setting-row">
+        <label for="safety-limit-select" class="sp-setting-label">
+          Optional safety cap
+          <span class="sp-setting-hint">Default is unlimited (scans full available feed)</span>
+        </label>
+        <select id="safety-limit-select" class="sp-select">
+          <option value="">Unlimited (Full Channel)</option>
+          <option value="250">Pause at 250</option>
+          <option value="500">Pause at 500</option>
+          <option value="1000">Pause at 1,000</option>
+          <option value="2500">Pause at 2,500</option>
+        </select>
+      </div>
+      <div class="sp-setting-row">
+        <label for="concurrency-select" class="sp-setting-label">
+          Parallel downloads
+          <span class="sp-setting-hint">Auto-throttles on YouTube 429 rate limits</span>
+        </label>
+        <select id="concurrency-select" class="sp-select">
+          <option value="2">2 (Gentle)</option>
+          <option value="4">4 (Balanced)</option>
+          <option value="6" selected>6 (Default)</option>
+          <option value="8">8 (Fast)</option>
+          <option value="10">10 (Max)</option>
+        </select>
+      </div>
+      <div id="perf-telemetry-strip" class="sp-perf-strip" aria-label="Performance metrics">
+        <span id="perf-summary-line">Perf: waiting for scan...</span>
+      </div>
+    </section>
+
+    <!-- Scan Target & Lifecycle Controls -->
+    <section class="sp-controls" aria-label="Channel Scan Controls">
+      <div class="sp-target-row" role="radiogroup" aria-label="Channel content type to scan">
+        <button type="button" class="target-pill active" role="radio" aria-checked="true" data-target="videos">Videos</button>
+        <button type="button" class="target-pill" role="radio" aria-checked="false" data-target="shorts">Shorts</button>
+        <button type="button" class="target-pill" role="radio" aria-checked="false" data-target="streams">Live</button>
+        <button type="button" class="target-pill" role="radio" aria-checked="false" data-target="all">All Tabs</button>
+      </div>
+
+      <div class="sp-action-buttons">
+        <button id="btn-scan-channel" type="button" class="btn btn-primary">Scan Entire Channel</button>
+        <button id="btn-pause" type="button" class="btn btn-secondary hidden">Pause Scanning</button>
+        <button id="btn-resume" type="button" class="btn btn-primary hidden">Resume Scanning</button>
+        <button id="btn-stop" type="button" class="btn btn-danger-outline hidden">Stop Scanning</button>
+      </div>
+
+      <div id="secondary-actions" class="sp-secondary-actions hidden">
+        <button id="btn-scan-again" type="button" class="btn-link">Scan Again</button>
+        <button id="btn-clear-results" type="button" class="btn-link btn-link-danger">Clear Results</button>
+      </div>
+    </section>
+
+    <!-- Live Progress & Telemetry Card -->
+    <section class="sp-status-card" aria-live="polite" role="status">
+      <div class="sp-status-top">
+        <div class="sp-status-headline">
+          <span id="status-dot" class="status-dot status-idle" aria-hidden="true"></span>
+          <strong id="status-title">Ready</strong>
+        </div>
+        <span id="feed-badge" class="feed-badge hidden">End of feed</span>
+      </div>
+      <p id="status-message" class="sp-status-message">Navigate to a YouTube channel and click Scan Entire Channel.</p>
+
+      <div id="scan-progress-track" class="scan-progress-track hidden">
+        <div id="scan-progress-fill" class="scan-progress-fill"></div>
+      </div>
+
+      <div class="sp-metrics-grid">
+        <div class="sp-metric">
+          <span class="sp-metric-label">Discovered</span>
+          <strong id="metric-discovered" class="sp-metric-value">0</strong>
+        </div>
+        <div class="sp-metric">
+          <span class="sp-metric-label">Loaded</span>
+          <strong id="metric-loaded" class="sp-metric-value metric-ok">0</strong>
+        </div>
+        <div class="sp-metric">
+          <span class="sp-metric-label">Unavailable</span>
+          <strong id="metric-unavailable" class="sp-metric-value metric-warn">0</strong>
+        </div>
+        <div class="sp-metric">
+          <span class="sp-metric-label">Selected</span>
+          <strong id="metric-selected" class="sp-metric-value">0</strong>
+        </div>
+      </div>
+
+      <p id="exposed-total-note" class="sp-exposed-note hidden"></p>
+      <div id="limit-banner" class="sp-notice-banner hidden">
+        <span id="limit-banner-text"></span>
+        <button id="btn-continue-unlimited" type="button" class="btn-inline">Continue Unlimited</button>
+      </div>
+    </section>
+
+    <!-- Filter & Selection Toolbar -->
+    <section id="filter-bar" class="sp-filter-bar hidden" aria-label="Filter and select thumbnails">
+      <div class="sp-filter-tabs" role="tablist" aria-label="Filter by content type">
+        <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All <span id="count-all">0</span></button>
+        <button type="button" class="filter-tab" data-filter="videos" role="tab" aria-selected="false">Videos <span id="count-videos">0</span></button>
+        <button type="button" class="filter-tab" data-filter="shorts" role="tab" aria-selected="false">Shorts <span id="count-shorts">0</span></button>
+        <button type="button" class="filter-tab" data-filter="streams" role="tab" aria-selected="false">Live <span id="count-streams">0</span></button>
+      </div>
+
+      <div class="sp-search-row">
+        <input id="search-input" type="search" class="sp-search-input" placeholder="Filter by title or video ID..." aria-label="Filter thumbnails by title or ID">
+        <select id="thumb-status-filter" class="sp-select sp-select-compact" aria-label="Filter by thumbnail status">
+          <option value="all">All status</option>
+          <option value="loaded">Loaded</option>
+          <option value="fallback">Needs fallback</option>
+          <option value="unavailable">Unavailable</option>
+        </select>
+      </div>
+
+      <div class="sp-selection-row">
+        <span id="selection-summary" class="sp-selection-summary">0 shown</span>
+        <div class="sp-selection-actions">
+          <button id="btn-select-all" type="button" class="btn-link">Select All</button>
+          <button id="btn-deselect-all" type="button" class="btn-link">Deselect All</button>
+          <button id="btn-select-page" type="button" class="btn-link">Select Visible</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Virtualized Thumbnail Grid (constant O(1) mounted DOM cards even for 1,000+ videos!) -->
+    <main id="results-main" class="sp-results-main">
+      <div id="empty-placeholder" class="sp-empty">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+        <p id="empty-title">No thumbnails collected yet</p>
+        <span id="empty-subtext">Open any YouTube channel and press <strong>Scan Entire Channel</strong> to load and extract every available thumbnail without a 50-video cutoff.</span>
+      </div>
+
+      <div id="virtual-viewport" class="sp-virtual-viewport hidden">
+        <div id="thumb-grid" class="sp-grid sp-virtual-layer" role="group" aria-label="Discovered thumbnails"></div>
+      </div>
+
+      <div id="virtual-status-bar" class="sp-virtual-status hidden">
+        <span id="window-indicator" class="sp-page-indicator">Showing 0–0 of 0</span>
+        <button id="btn-scroll-top" type="button" class="btn-link">Top &uarr;</button>
+      </div>
+    </main>
+
+    <!-- Sticky Export Footer with Native Quality & Output Format Controls -->
+    <footer id="export-footer" class="sp-footer hidden">
+      <div class="sp-quality-bar" aria-label="Bulk download quality and format options">
+        <div class="sp-quality-field">
+          <label for="export-quality-select" class="sp-mini-label">Quality</label>
+          <select id="export-quality-select" class="sp-select sp-select-full">
+            <option value="best">Best Available</option>
+            <option value="max">Maximum Quality</option>
+            <option value="hd">HD (1280×720+)</option>
+            <option value="sd">SD (640×480)</option>
+            <option value="standard">Standard (480×360)</option>
+          </select>
+        </div>
+        <div class="sp-format-field">
+          <label for="export-format-select" class="sp-mini-label">Format</label>
+          <select id="export-format-select" class="sp-select sp-select-full">
+            <option value="original">Original</option>
+            <option value="jpg">JPG</option>
+            <option value="png">PNG</option>
+            <option value="webp">WebP</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sp-fallback-bar">
+        <label id="export-fallback-label" class="sp-checkbox-label">
+          <input id="export-fallback-toggle" type="checkbox" checked>
+          <span>Fallback to lower quality if unavailable</span>
+        </label>
+      </div>
+
+      <p id="quality-breakdown-note" class="sp-quality-note hidden"></p>
+
+      <div id="export-progress-wrap" class="export-progress-wrap hidden">
+        <div class="export-progress-meta">
+          <span id="export-progress-text">Packaging...</span>
+          <button id="btn-cancel-export" type="button" class="btn-link btn-link-danger">Cancel</button>
+        </div>
+        <div class="export-progress-track">
+          <div id="export-progress-fill" class="export-progress-fill"></div>
+        </div>
+      </div>
+
+      <p id="export-result-note" class="export-result-note hidden"></p>
+
+      <button id="btn-download-zip" type="button" class="btn btn-export" disabled>
+        Download 0 thumbnails — Best Available
+      </button>
+    </footer>
+
+    <div id="sr-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
