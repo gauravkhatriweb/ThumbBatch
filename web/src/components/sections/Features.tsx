@@ -1,84 +1,119 @@
-"use client"
+import {
+  ClipboardCopy,
+  Filter,
+  Gauge,
+  Layers,
+  Package,
+  SlidersHorizontal,
+} from "lucide-react"
 
-import { motion } from "framer-motion"
-import { Zap, Layers, Sparkles, ShieldCheck } from "lucide-react"
-
-const features = [
-  {
-    icon: Zap,
-    title: "Get the thumbnail. Not the hassle.",
-    description:
-      "Open a YouTube video, click ThumbBatch, and get the highest-quality thumbnail available. No URL copying. No new tabs. No third-party websites.",
-    label: "Instant extraction",
-  },
+const FEATURES = [
   {
     icon: Layers,
-    title: "One page. Dozens of thumbnails.",
+    eyebrow: "Full-Channel Scanning",
+    title: "Automatic infinite scrolling with no 50-video cap",
     description:
-      "Browsing a channel or search results? ThumbBatch finds the videos on the page and lets you select and package their thumbnails into one ZIP.",
-    label: "Bulk mode",
+      "Open any YouTube channel and launch the persistent Chrome Side Panel. ThumbBatch continuously scrolls the dynamic feed, deduplicates discovered IDs, and pauses or resumes without losing your selections.",
     highlight: true,
+    meta: "Side Panel · Pause / Resume / Stop",
   },
   {
-    icon: Sparkles,
-    title: "Always reach for the best available quality.",
+    icon: SlidersHorizontal,
+    eyebrow: "Verified Quality & Formats",
+    title: "Real pixel verification across JPG, PNG, and WebP",
     description:
-      "ThumbBatch checks YouTube's available thumbnail variants and gracefully falls back when the highest-resolution asset isn't available.",
-    label: "Smart quality",
+      "Choose Best Available, Maximum Quality, HD (1280×720+), SD (640×480), or Standard (480×360). ThumbBatch inspects actual binary image headers, rejects 120×90 placeholders, and converts formats cleanly without renaming extensions.",
+    highlight: true,
+    meta: "5 Quality Presets · Optional Fallback",
   },
   {
-    icon: ShieldCheck,
-    title: "Your thumbnails stay yours.",
+    icon: Package,
+    eyebrow: "Streaming Local ZIP",
+    title: "Fast archives with readable filenames and index.csv",
     description:
-      "ThumbBatch runs locally in your browser. There is no account, backend, analytics pipeline, or tracking system quietly collecting what you download.",
-    label: "Private by design",
+      "Bulk exports stream directly into fflate ZipPassThrough (STORE mode) inside an MV3 Offscreen Document so pre-compressed JPEGs aren't wasted on DEFLATE CPU, complete with Unicode-safe names and an index.csv manifest.",
+    meta: "Multi-part auto-split (250 files / 128 MB)",
+  },
+  {
+    icon: ClipboardCopy,
+    eyebrow: "Single Video Mode",
+    title: "One click or keyboard shortcut on any watch page",
+    description:
+      "Press Enter to download or Cmd/Ctrl+C to copy a verified PNG thumbnail plus an HTML-escaped link straight to your clipboard. Drag any preview directly onto your desktop, Figma, or notes.",
+    meta: "Watch · Shorts · Live · Embed · youtu.be",
+  },
+  {
+    icon: Filter,
+    eyebrow: "Clean Organization",
+    title: "Separate Videos, Shorts, and Live streams",
+    description:
+      "Scan a single tab or queue All Tabs without accidentally mixing content types. Filter by content type, search by video title or ID, and Shift-click ranges with full keyboard grid navigation.",
+    meta: "Title Search · Shift-Click Range",
+  },
+  {
+    icon: Gauge,
+    eyebrow: "Resilient Performance",
+    title: "Built for hundreds of thumbnails without freezing",
+    description:
+      "A 64 MB single-fetch cache prevents downloading scanned thumbnails twice, adaptive concurrency backs off on YouTube 429 limits, a virtualized grid keeps DOM nodes constant, and closing the popup never aborts a ZIP export.",
+    meta: "Zero duplicate fetches · MV3 Recovery",
   },
 ]
 
 export function Features() {
   return (
     <section id="features" className="py-24 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        className="text-center mb-16"
-      >
-        <p className="text-sm font-semibold uppercase tracking-widest text-muted-foreground mb-3">Features</p>
-        <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight">
-          One tiny extension.<br />A lot less friction.
+      <div className="max-w-2xl mb-14">
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#F87171] mb-3">
+          Capabilities
+        </p>
+        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-balance">
+          Built for real channel workflows, not one-off screenshots.
         </h2>
-      </motion.div>
+        <p className="mt-4 text-base text-muted-foreground leading-relaxed">
+          Every detail in ThumbBatch is engineered around speed, truthful image verification, and
+          local execution inside Chrome Manifest V3.
+        </p>
+      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {features.map((f, i) => (
-          <motion.div
-            key={f.title}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: i * 0.1 }}
-            className={`group relative p-8 rounded-2xl border transition-all duration-300 hover:border-white/20
-              ${f.highlight
-                ? "border-accent/30 bg-gradient-to-br from-accent/5 to-card"
-                : "border-border bg-card"
-              }
-            `}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {FEATURES.map((feature) => (
+          <article
+            key={feature.title}
+            className={`group relative flex flex-col justify-between p-6 sm:p-7 rounded-2xl border transition-colors ${
+              feature.highlight
+                ? "border-white/15 bg-gradient-to-b from-white/[0.04] to-card hover:border-white/25"
+                : "border-border bg-card hover:border-white/20"
+            }`}
           >
-            {f.highlight && (
-              <div className="absolute top-4 right-4 text-xs text-accent border border-accent/30 px-2 py-0.5 rounded-full font-semibold">
-                Key differentiator
+            <div>
+              <div className="flex items-center justify-between gap-3 mb-5">
+                <div
+                  className={`w-10 h-10 rounded-xl border flex items-center justify-center ${
+                    feature.highlight
+                      ? "bg-[#DC2626]/12 border-[#DC2626]/30 text-[#F87171]"
+                      : "bg-white/[0.04] border-border text-zinc-300"
+                  }`}
+                >
+                  <feature.icon className="w-5 h-5" aria-hidden="true" />
+                </div>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  {feature.eyebrow}
+                </span>
               </div>
-            )}
-            <div className={`w-10 h-10 rounded-lg flex items-center justify-center mb-5
-              ${f.highlight ? "bg-accent/20 text-accent" : "bg-white/5 text-muted-foreground"}
-            `}>
-              <f.icon className="w-5 h-5" />
+
+              <h3 className="text-lg font-bold tracking-tight text-foreground leading-snug mb-2.5">
+                {feature.title}
+              </h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {feature.description}
+              </p>
             </div>
-            <p className="text-xs uppercase tracking-widest text-muted-foreground font-semibold mb-2">{f.label}</p>
-            <h3 className="text-xl font-bold mb-3 leading-snug">{f.title}</h3>
-            <p className="text-muted-foreground leading-relaxed">{f.description}</p>
-          </motion.div>
+
+            <div className="mt-6 pt-4 border-t border-border/80">
+              <span className="text-xs font-mono text-zinc-400">{feature.meta}</span>
+            </div>
+          </article>
         ))}
       </div>
     </section>
