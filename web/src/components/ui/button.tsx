@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   asChild?: boolean
-  variant?: "default" | "outline" | "ghost" | "link" | "secondary"
+  variant?: "default" | "cream" | "ocean" | "outline" | "ghost" | "link" | "secondary"
   size?: "default" | "sm" | "lg" | "icon"
 }
 
@@ -15,12 +15,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const variants = {
       default: "btn-luxury-primary",
+      cream: "btn-luxury-cream",
+      ocean: "btn-luxury-ocean",
       outline: "btn-luxury-outline",
       ghost:
-        "text-muted-foreground hover:text-foreground hover:bg-white/[0.05] transition-colors",
+        "text-muted-foreground hover:text-foreground hover:bg-[#669BBC]/12 transition-colors",
       link: "text-foreground animated-underline",
       secondary:
-        "bg-secondary text-secondary-foreground border border-border hover:border-white/20 hover:bg-white/[0.08] transition-all",
+        "bg-[#003049] text-[#FDF0D5] border border-[#669BBC]/30 hover:border-[#669BBC]/60 hover:bg-[#003A59] transition-all",
     }
 
     const sizes = {

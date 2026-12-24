@@ -44,7 +44,7 @@ export function Navbar() {
       >
         <Link
           href="#"
-          className="inline-flex items-center gap-2.5 text-foreground hover:opacity-90 transition-opacity shrink-0"
+          className="inline-flex items-center gap-2.5 text-papaya-whip hover:opacity-90 transition-opacity shrink-0"
         >
           <BrandMark size="md" />
           <span className="font-semibold text-[15px] tracking-[-0.02em]">ThumbBatch</span>
@@ -55,7 +55,7 @@ export function Navbar() {
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap text-[13.5px] text-muted-foreground hover:text-foreground transition-colors animated-underline"
+              className="whitespace-nowrap text-[13.5px] text-muted-foreground hover:text-papaya-whip transition-colors animated-underline"
             >
               {item.label}
             </Link>
@@ -67,13 +67,13 @@ export function Navbar() {
             href="https://github.com/gauravkhatriweb/ThumbBatch"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1 whitespace-nowrap text-[13.5px] text-muted-foreground hover:text-foreground transition-colors animated-underline"
+            className="hidden sm:inline-flex items-center gap-1 whitespace-nowrap text-[13.5px] text-muted-foreground hover:text-papaya-whip transition-colors animated-underline"
           >
             GitHub
-            <ArrowUpRight className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
+            <ArrowUpRight className="w-3.5 h-3.5 text-steel-blue" aria-hidden="true" />
           </Link>
 
-          <Button size="sm" asChild className="h-9 px-4 text-xs font-semibold">
+          <Button size="sm" variant="cream" asChild className="h-9 px-4 text-xs font-semibold">
             <Link href="#install">Get ThumbBatch</Link>
           </Button>
 
@@ -83,7 +83,7 @@ export function Navbar() {
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-drawer"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-border bg-[#0D0E12] text-foreground hover:bg-white/[0.06] transition-colors cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-steel-blue/35 bg-deep-space/90 text-papaya-whip hover:bg-deep-space hover:border-steel-blue/65 transition-colors cursor-pointer"
           >
             {mobileOpen ? (
               <X className="w-4 h-4" aria-hidden="true" />
@@ -98,14 +98,14 @@ export function Navbar() {
       {mobileOpen && (
         <div
           id="mobile-nav-drawer"
-          className="md:hidden max-w-5xl mx-auto mt-2.5 rounded-2xl border border-white/[0.12] bg-[#0B0C10]/[0.97] backdrop-blur-2xl shadow-[0_28px_70px_-10px_rgba(0,0,0,0.95)] p-3 space-y-1"
+          className="md:hidden max-w-5xl mx-auto mt-2.5 rounded-2xl border border-steel-blue/30 bg-[#001E2E]/[0.98] backdrop-blur-2xl shadow-[0_28px_70px_-10px_rgba(0,10,18,0.95)] p-3 space-y-1"
         >
           {NAV_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               onClick={() => setMobileOpen(false)}
-              className="block px-4 py-3 rounded-xl text-[15px] font-medium text-foreground/90 hover:text-foreground hover:bg-white/[0.06] transition-colors"
+              className="block px-4 py-3 rounded-xl text-[15px] font-medium text-papaya-whip/90 hover:text-papaya-whip hover:bg-steel-blue/15 transition-colors"
             >
               {item.label}
             </Link>
@@ -115,10 +115,10 @@ export function Navbar() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => setMobileOpen(false)}
-            className="flex items-center justify-between px-4 py-3 rounded-xl text-[15px] font-medium text-muted-foreground hover:text-foreground hover:bg-white/[0.06] transition-colors border-t border-white/[0.07] mt-1 pt-3"
+            className="flex items-center justify-between px-4 py-3 rounded-xl text-[15px] font-medium text-muted-foreground hover:text-papaya-whip hover:bg-steel-blue/15 transition-colors border-t border-steel-blue/20 mt-1 pt-3"
           >
             <span>Explore on GitHub</span>
-            <ArrowUpRight className="w-4 h-4 opacity-75" aria-hidden="true" />
+            <ArrowUpRight className="w-4 h-4 text-steel-blue" aria-hidden="true" />
           </Link>
         </div>
       )}

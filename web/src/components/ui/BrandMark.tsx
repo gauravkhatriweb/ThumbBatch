@@ -22,7 +22,7 @@ export function BrandMark({ size = "md", className }: BrandMarkProps) {
     <span
       aria-hidden="true"
       className={cn(
-        "relative inline-flex items-center justify-center bg-[#0D0E12] text-[#F4F1EC] font-bold tracking-tight border border-white/[0.14] shadow-[0_1px_0_0_rgba(244,241,236,0.08)_inset] shrink-0 select-none",
+        "relative inline-flex items-center justify-center bg-[#003049] text-[#FDF0D5] font-bold tracking-tight border border-[#669BBC]/40 shadow-[0_1px_0_0_rgba(253,240,213,0.14)_inset] shrink-0 select-none",
         sizes[size],
         className
       )}
@@ -30,7 +30,7 @@ export function BrandMark({ size = "md", className }: BrandMarkProps) {
       <span className="-translate-y-[1px]">TB</span>
       <span
         className={cn(
-          "absolute rounded-full bg-[#E5484D]",
+          "absolute rounded-full bg-[#C1121F]",
           barSizes[size]
         )}
       />

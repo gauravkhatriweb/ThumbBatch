@@ -1,33 +1,41 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #060608;
-  --color-foreground: #F4F1EC;
+  /* Fiery Ocean Core Palette Tokens */
+  --color-molten-lava: #780000;
+  --color-flag-red: #C1121F;
+  --color-papaya-whip: #FDF0D5;
+  --color-deep-space: #003049;
+  --color-steel-blue: #669BBC;
 
-  --color-card: #0D0E12;
-  --color-card-foreground: #F4F1EC;
+  /* Semantic Theme Tokens */
+  --color-background: #001B29;
+  --color-foreground: #FDF0D5;
 
-  --color-surface-elevated: #14151B;
+  --color-card: #003049;
+  --color-card-foreground: #FDF0D5;
 
-  --color-popover: #0D0E12;
-  --color-popover-foreground: #F4F1EC;
+  --color-surface-elevated: #003A59;
 
-  --color-primary: #F4F1EC;
-  --color-primary-foreground: #060608;
+  --color-popover: #00263B;
+  --color-popover-foreground: #FDF0D5;
 
-  --color-secondary: #14151B;
-  --color-secondary-foreground: #F4F1EC;
+  --color-primary: #C1121F;
+  --color-primary-foreground: #FDF0D5;
 
-  --color-muted: #14151B;
-  --color-muted-foreground: #9E9B94;
+  --color-secondary: #003049;
+  --color-secondary-foreground: #FDF0D5;
 
-  --color-accent: #E5484D;
-  --color-accent-solid: #D9383E;
-  --color-accent-foreground: #FFFFFF;
+  --color-muted: #00263B;
+  --color-muted-foreground: #9EC0D4;
 
-  --color-border: rgba(244, 241, 236, 0.085);
-  --color-input: rgba(244, 241, 236, 0.12);
-  --color-ring: #93C5FD;
+  --color-accent: #C1121F;
+  --color-accent-deep: #780000;
+  --color-accent-foreground: #FDF0D5;
+
+  --color-border: rgba(102, 155, 188, 0.22);
+  --color-input: rgba(102, 155, 188, 0.28);
+  --color-ring: #669BBC;
 
   --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
@@ -65,7 +73,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-ring);
+    outline: 2px solid var(--color-steel-blue);
     outline-offset: 3px;
   }
 
@@ -85,18 +93,18 @@
     font-weight: 400;
   }
 
-  /* Refined scroll-morphing glass navbar */
+  /* Scroll-morphing Deep Space Blue glass navbar */
   .nav-glass-scrolled {
-    background: rgba(11, 12, 16, 0.78);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    border-color: rgba(244, 241, 236, 0.1);
+    background: rgba(0, 34, 52, 0.84);
+    backdrop-filter: blur(20px) saturate(145%);
+    -webkit-backdrop-filter: blur(20px) saturate(145%);
+    border-color: rgba(102, 155, 188, 0.28);
     box-shadow:
-      0 1px 0 0 rgba(244, 241, 236, 0.05) inset,
-      0 18px 40px -20px rgba(0, 0, 0, 0.75);
+      0 1px 0 0 rgba(253, 240, 213, 0.08) inset,
+      0 20px 44px -18px rgba(0, 12, 20, 0.82);
   }
 
-  /* Subtle animated underline for refined links */
+  /* Animated Steel Blue / Papaya hairline underline */
   .animated-underline {
     position: relative;
   }
@@ -112,7 +120,7 @@
     transform: scaleX(0);
     transform-origin: right center;
     transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
-    opacity: 0.65;
+    opacity: 0.72;
   }
 
   .animated-underline:hover::after,
@@ -121,18 +129,18 @@
     transform-origin: left center;
   }
 
-  /* Pointer-lit luxury charcoal surface */
+  /* Pointer-lit Deep Space Blue card surface */
   .spotlight-surface {
     position: relative;
     background: linear-gradient(
       180deg,
-      rgba(22, 23, 30, 0.72) 0%,
-      rgba(13, 14, 18, 0.92) 100%
+      rgba(0, 48, 73, 0.86) 0%,
+      rgba(0, 32, 50, 0.96) 100%
     );
-    border: 1px solid rgba(244, 241, 236, 0.085);
+    border: 1px solid rgba(102, 155, 188, 0.22);
     box-shadow:
-      0 1px 0 0 rgba(244, 241, 236, 0.06) inset,
-      0 24px 60px -30px rgba(0, 0, 0, 0.8);
+      0 1px 0 0 rgba(253, 240, 213, 0.09) inset,
+      0 26px 60px -28px rgba(0, 10, 18, 0.85);
     transition:
       border-color 360ms cubic-bezier(0.16, 1, 0.3, 1),
       transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -148,49 +156,101 @@
     opacity: var(--spot-opacity, 0);
     background: radial-gradient(
       460px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      rgba(244, 241, 236, 0.065),
-      rgba(229, 72, 77, 0.03) 38%,
-      transparent 70%
+      rgba(102, 155, 188, 0.16),
+      rgba(193, 18, 31, 0.08) 42%,
+      transparent 72%
     );
     transition: opacity 400ms ease;
   }
 
   .spotlight-surface:hover {
-    border-color: rgba(244, 241, 236, 0.17);
+    border-color: rgba(102, 155, 188, 0.44);
   }
 
-  /* Primary luxury button specular sheen */
+  /* Fiery Crimson Primary CTA (Flag Red -> Molten Lava, Papaya Whip text) */
   .btn-luxury-primary {
     position: relative;
     overflow: hidden;
-    background: #F4F1EC;
-    color: #060608;
+    background: linear-gradient(180deg, #C1121F 0%, #9E0A14 100%);
+    color: #FDF0D5;
+    border: 1px solid rgba(253, 240, 213, 0.16);
     box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
-      0 12px 30px -10px rgba(244, 241, 236, 0.25);
+      0 1px 0 0 rgba(253, 240, 213, 0.24) inset,
+      0 14px 32px -10px rgba(120, 0, 0, 0.72);
     transition:
       transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
-      background-color 220ms ease,
-      box-shadow 300ms ease;
+      background 240ms ease,
+      box-shadow 300ms ease,
+      border-color 240ms ease;
   }
 
   .btn-luxury-primary:hover {
-    background: #FFFFFF;
+    background: linear-gradient(180deg, #D11927 0%, #780000 100%);
+    border-color: rgba(253, 240, 213, 0.3);
     transform: translateY(-1px);
     box-shadow:
-      0 1px 0 0 rgba(255, 255, 255, 0.95) inset,
-      0 18px 36px -10px rgba(244, 241, 236, 0.32);
+      0 1px 0 0 rgba(253, 240, 213, 0.32) inset,
+      0 18px 40px -10px rgba(193, 18, 31, 0.55);
   }
 
   .btn-luxury-primary:active {
     transform: translateY(0) scale(0.985);
   }
 
+  /* Warm Papaya Whip Surface Button (Deep Space Blue text — 12.25:1 contrast) */
+  .btn-luxury-cream {
+    background: #FDF0D5;
+    color: #003049;
+    border: 1px solid rgba(253, 240, 213, 0.65);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.7) inset,
+      0 10px 26px -10px rgba(0, 18, 28, 0.65);
+    transition:
+      transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 220ms ease,
+      box-shadow 260ms ease;
+  }
+
+  .btn-luxury-cream:hover {
+    background: #FFF6E3;
+    transform: translateY(-1px);
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
+      0 14px 30px -10px rgba(253, 240, 213, 0.25);
+  }
+
+  .btn-luxury-cream:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  /* Deep Space Blue CTA for light Papaya Whip surface (12.25:1 contrast) */
+  .btn-luxury-ocean {
+    background: #003049;
+    color: #FDF0D5;
+    border: 1px solid #003049;
+    box-shadow: 0 12px 28px -12px rgba(0, 48, 73, 0.55);
+    transition:
+      transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 220ms ease,
+      border-color 220ms ease;
+  }
+
+  .btn-luxury-ocean:hover {
+    background: #780000;
+    border-color: #780000;
+    transform: translateY(-1px);
+  }
+
+  .btn-luxury-ocean:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  /* Steel Blue Outlined Glass CTA */
   .btn-luxury-outline {
-    background: rgba(244, 241, 236, 0.025);
-    border: 1px solid rgba(244, 241, 236, 0.13);
-    color: #F4F1EC;
-    box-shadow: 0 1px 0 0 rgba(244, 241, 236, 0.04) inset;
+    background: rgba(0, 48, 73, 0.48);
+    border: 1px solid rgba(102, 155, 188, 0.36);
+    color: #FDF0D5;
+    box-shadow: 0 1px 0 0 rgba(253, 240, 213, 0.06) inset;
     transition:
       transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
       background-color 240ms ease,
@@ -198,8 +258,8 @@
   }
 
   .btn-luxury-outline:hover {
-    background: rgba(244, 241, 236, 0.07);
-    border-color: rgba(244, 241, 236, 0.24);
+    background: rgba(102, 155, 188, 0.16);
+    border-color: rgba(102, 155, 188, 0.65);
     transform: translateY(-1px);
   }
 
@@ -241,7 +301,7 @@
 
   @keyframes horizonBreathe {
     0%, 100% {
-      opacity: 0.6;
+      opacity: 0.68;
       transform: scaleX(0.96);
     }
     50% {
@@ -309,7 +369,6 @@
   }
 }
 
-/* Keep mobile atmospheric animations lightweight */
 @media (max-width: 767px) {
   .animate-ambient-orbit {
     animation: none;

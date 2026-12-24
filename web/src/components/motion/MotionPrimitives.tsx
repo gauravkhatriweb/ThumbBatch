@@ -57,7 +57,7 @@ interface SpotlightCardProps {
 }
 
 /**
- * Pointer-lit charcoal surface: updates CSS custom properties directly on the DOM node
+ * Pointer-lit Deep Space Blue surface: updates CSS custom properties directly on the DOM node
  * for zero React re-renders and silky 60/120fps specular feedback on desktop pointers.
  */
 export function SpotlightCard({ children, className }: SpotlightCardProps) {
