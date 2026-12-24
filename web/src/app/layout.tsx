@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -14,26 +14,33 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
 const SITE_URL = "https://thumb-batch.vercel.app";
 
 export const viewport: Viewport = {
-  themeColor: "#08080A",
+  themeColor: "#060608",
   colorScheme: "dark",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ThumbBatch — Every thumbnail. One simple workflow.",
+    default: "ThumbBatch — Your thumbnails. All in one place.",
     template: "%s | ThumbBatch",
   },
   description:
-    "Collect, select, and download YouTube thumbnails in batches. Free, fast, open source, and built to run locally in Chrome with no account required.",
+    "Collect and download YouTube thumbnails effortlessly. Free, simple, and open source for Chrome.",
   keywords: [
     "YouTube thumbnail downloader",
     "bulk YouTube thumbnails",
     "download YouTube thumbnails",
-    "YouTube channel thumbnails",
     "Chrome extension",
     "open source Chrome extension",
   ],
@@ -53,16 +60,16 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_URL,
     siteName: "ThumbBatch",
-    title: "ThumbBatch — Every thumbnail. One simple workflow.",
+    title: "ThumbBatch — Your thumbnails. All in one place.",
     description:
-      "Collect, select, and download YouTube thumbnails in batches. Free, fast, and open source.",
+      "Collect and download YouTube thumbnails effortlessly. Free, simple, and open source.",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "ThumbBatch — Every thumbnail. One simple workflow.",
+    title: "ThumbBatch — Your thumbnails. All in one place.",
     description:
-      "Collect, select, and download YouTube thumbnails in batches. Free, fast, and open source.",
+      "Collect and download YouTube thumbnails effortlessly. Free, simple, and open source.",
   },
   robots: {
     index: true,
@@ -87,7 +94,7 @@ const softwareApplicationJsonLd = {
   codeRepository: "https://github.com/gauravkhatriweb/ThumbBatch",
   license: "https://opensource.org/licenses/MIT",
   description:
-    "Free, open-source Chrome extension for collecting, selecting, and downloading YouTube thumbnails in batches.",
+    "Free, open-source Chrome extension for collecting and downloading YouTube thumbnails in bulk.",
   offers: {
     "@type": "Offer",
     price: "0",
@@ -106,11 +113,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} dark`}>
-      <body className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-white/20 selection:text-white">
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} dark`}
+    >
+      <body className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-[#E5484D]/30 selection:text-[#F4F1EC]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-foreground focus:text-background focus:text-sm focus:font-semibold"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-foreground focus:text-background focus:text-sm focus:font-semibold"
         >
           Skip to main content
         </a>

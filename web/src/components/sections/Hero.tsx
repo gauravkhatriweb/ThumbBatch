@@ -1,267 +1,134 @@
 import Link from "next/link"
-import { Check, Download, Lock } from "lucide-react"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { BrandMark } from "@/components/ui/BrandMark"
-import { SampleThumbArt } from "@/components/ui/SampleThumbArt"
-
-const HERO_PANEL_ITEMS = [
-  {
-    title: "Camera Lenses Explained Simply",
-    res: "1280×720",
-    selected: true,
-    art: "optics" as const,
-  },
-  {
-    title: "Designing Clean Editorial Layouts",
-    res: "1280×720",
-    selected: true,
-    art: "editorial" as const,
-  },
-  {
-    title: "Warm Key Light Setup for Small Rooms",
-    res: "640×480",
-    selected: true,
-    art: "studio" as const,
-  },
-  {
-    title: "Sound Design Breakdown",
-    res: "1280×720",
-    selected: true,
-    art: "waveform" as const,
-  },
-  {
-    title: "Modern Concrete Spaces",
-    res: "1280×720",
-    selected: false,
-    art: "architecture" as const,
-  },
-  {
-    title: "Portrait Lighting Comparison",
-    res: "1280×720",
-    selected: true,
-    art: "portrait" as const,
-  },
-]
-
-const CHANNEL_GRID_ITEMS = [
-  { title: "Camera Lenses Explained Simply", meta: "18:42", art: "optics" as const },
-  { title: "Designing Clean Editorial Layouts", meta: "14:09", art: "editorial" as const },
-  { title: "Warm Key Light Setup for Small Rooms", meta: "11:26", art: "studio" as const },
-  { title: "Sound Design Breakdown", meta: "09:54", art: "waveform" as const },
-  { title: "Modern Concrete Spaces", meta: "16:15", art: "architecture" as const },
-  { title: "Portrait Lighting Comparison", meta: "12:08", art: "portrait" as const },
-]
+import { ParallaxAura } from "@/components/motion/MotionPrimitives"
 
 export function Hero() {
   return (
-    <section className="relative pt-32 pb-20 sm:pt-40 sm:pb-28 px-4 sm:px-6 overflow-hidden">
-      {/* Quiet ambient top light */}
+    <section className="relative min-h-[86svh] flex flex-col justify-center pt-32 pb-20 sm:pt-40 sm:pb-28 px-4 sm:px-6 overflow-hidden">
+      {/* Atmospheric Layered Background Composition */}
+      <ParallaxAura speed={0.18} className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Soft zenith coral-crimson illumination */}
+        <div
+          className="animate-ambient-orbit absolute -top-44 left-1/2 w-[760px] h-[440px] rounded-full blur-[130px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(229, 72, 77, 0.16) 0%, rgba(244, 241, 236, 0.04) 48%, transparent 74%)",
+          }}
+        />
+        {/* Subtle warm silver off-axis counter-glow */}
+        <div
+          className="hidden sm:block absolute top-1/3 left-1/2 -translate-x-1/2 w-[920px] h-[360px] rounded-full blur-[150px]"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(244, 241, 236, 0.045) 0%, transparent 70%)",
+          }}
+        />
+      </ParallaxAura>
+
+      {/* Whisper-fine architectural frame hairlines */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 w-[640px] h-[300px] rounded-full bg-white/[0.035] blur-[120px]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-full max-w-5xl mx-auto border-x border-white/[0.03]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden md:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[680px] rounded-full border border-white/[0.03]"
       />
 
-      <div className="relative max-w-5xl mx-auto">
-        {/* Centered Editorial Copy */}
-        <div className="max-w-2xl mx-auto text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground mb-5">
+      {/* Centered Editorial Stage */}
+      <div className="relative max-w-4xl mx-auto w-full text-center">
+        {/* FREE · OPEN SOURCE Badge */}
+        <div
+          className="animate-hero-fade inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/[0.1] bg-white/[0.025] mb-9"
+          style={{ animationDelay: "40ms" }}
+        >
+          <span
+            className="w-1.5 h-1.5 rounded-full bg-[#E5484D] animate-dot-pulse"
+            aria-hidden="true"
+          />
+          <span className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">
             Free · Open Source
-          </p>
-
-          <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-bold tracking-[-0.04em] leading-[1.04] text-balance text-foreground">
-            Every thumbnail.
-            <br />
-            One simple workflow.
-          </h1>
-
-          <p className="mt-6 text-base sm:text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed text-balance">
-            Collect, select, and download YouTube thumbnails in batches. Free, fast, and open
-            source.
-          </p>
-
-          <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Button size="lg" asChild className="w-full sm:w-auto rounded-full h-11 px-7 text-sm">
-              <Link href="#install">Get ThumbBatch</Link>
-            </Button>
-
-            <Button
-              size="lg"
-              variant="outline"
-              asChild
-              className="w-full sm:w-auto rounded-full h-11 px-7 text-sm"
-            >
-              <Link
-                href="https://github.com/gauravkhatriweb/ThumbBatch"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Explore on GitHub
-              </Link>
-            </Button>
-          </div>
+          </span>
         </div>
 
-        {/* Visual Product Focal Point: Realistic Browser + ThumbBatch Extension Side Panel */}
-        <div className="mt-16 sm:mt-20">
-          <div
-            aria-label="Preview of the ThumbBatch Chrome extension collecting thumbnails from a YouTube channel"
-            className="rounded-2xl border border-white/[0.1] bg-[#0D0D10] shadow-[0_40px_100px_-24px_rgba(0,0,0,0.85)] overflow-hidden"
-          >
-            {/* Minimal Browser Top Bar */}
-            <div className="h-11 px-4 border-b border-border bg-[#121216] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-                <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
-              </div>
+        {/* Staggered Masked Editorial Display Headline */}
+        <h1 className="text-[44px] sm:text-7xl lg:text-[86px] font-semibold tracking-[-0.045em] leading-[0.98] text-foreground text-balance">
+          <span className="hero-mask">
+            <span className="animate-hero-line" style={{ animationDelay: "110ms" }}>
+              Your thumbnails.
+            </span>
+          </span>
+          <span className="hero-mask mt-1 sm:mt-2">
+            <span className="animate-hero-line" style={{ animationDelay: "220ms" }}>
+              All in{" "}
+              <span className="font-editorial text-[1.09em] tracking-[-0.015em] text-[#F4F1EC]">
+                one place.
+              </span>
+            </span>
+          </span>
+        </h1>
 
-              <div className="flex-1 max-w-sm mx-auto">
-                <div className="h-7 px-3 rounded-md bg-[#09090C] border border-white/[0.07] flex items-center justify-center gap-2 text-[11px] font-mono text-muted-foreground truncate">
-                  <Lock className="w-3 h-3 text-muted-foreground/70 shrink-0" aria-hidden="true" />
-                  <span className="truncate">youtube.com/@StudioCraft/videos</span>
-                </div>
-              </div>
+        {/* Concise Supporting Copy */}
+        <p
+          className="animate-hero-fade mt-8 text-base sm:text-xl text-muted-foreground max-w-xl mx-auto leading-relaxed font-normal text-balance"
+          style={{ animationDelay: "360ms" }}
+        >
+          Collect and download YouTube thumbnails effortlessly. Free, simple, and open source.
+        </p>
 
-              <div className="hidden sm:flex items-center gap-1.5 shrink-0">
-                <BrandMark size="sm" className="w-5 h-5 text-[8px] rounded-[4px]" />
-              </div>
-            </div>
+        {/* Refined CTAs */}
+        <div
+          className="animate-hero-fade mt-11 flex flex-col sm:flex-row items-center justify-center gap-3.5"
+          style={{ animationDelay: "480ms" }}
+        >
+          <Button size="lg" asChild className="group w-full sm:w-auto font-semibold px-8">
+            <Link href="#install">
+              <span>Get ThumbBatch</span>
+              <ArrowRight
+                className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          </Button>
 
-            {/* Browser Content Split: Channel Context (Left) + ThumbBatch Panel (Right) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* YouTube Channel Context */}
-              <div className="hidden lg:flex lg:col-span-7 flex-col bg-[#09090B] border-r border-border p-6">
-                <div className="flex items-center gap-3.5 pb-5 border-b border-white/[0.06]">
-                  <div className="w-11 h-11 rounded-full bg-[#18181D] border border-white/10 flex items-center justify-center text-xs font-bold text-foreground shrink-0">
-                    SC
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground">StudioCraft</p>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      @StudioCraft · Visual essays on design &amp; filmmaking
-                    </p>
-                  </div>
-                </div>
+          <Button size="lg" variant="outline" asChild className="group w-full sm:w-auto px-7">
+            <Link
+              href="https://github.com/gauravkhatriweb/ThumbBatch"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>Explore on GitHub</span>
+              <ArrowUpRight
+                className="w-4 h-4 opacity-75 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          </Button>
+        </div>
 
-                <div className="flex items-center gap-6 text-xs font-medium text-muted-foreground pt-3.5 pb-3 border-b border-white/[0.06]">
-                  <span>Home</span>
-                  <span className="text-foreground border-b-2 border-foreground pb-3 -mb-3.5">
-                    Videos
-                  </span>
-                  <span>Shorts</span>
-                  <span>Live</span>
-                </div>
+        {/* Sculptural Luminous Horizon Divider & Calm Value Whispers (Zero fake showcase!) */}
+        <div
+          className="animate-hero-fade mt-20 sm:mt-28 max-w-2xl mx-auto"
+          style={{ animationDelay: "620ms" }}
+        >
+          <div className="relative h-px w-full overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+            <div
+              className="animate-horizon-breathe absolute inset-y-0 left-1/2 -translate-x-1/2 w-56"
+              style={{
+                background:
+                  "linear-gradient(90deg, transparent, rgba(229, 72, 77, 0.85), rgba(244, 241, 236, 0.9), rgba(229, 72, 77, 0.85), transparent)",
+              }}
+            />
+          </div>
 
-                <div className="grid grid-cols-3 gap-3.5 pt-5 flex-1">
-                  {CHANNEL_GRID_ITEMS.map((item) => (
-                    <div key={item.title} className="space-y-2">
-                      <div className="relative aspect-video rounded-lg overflow-hidden border border-white/[0.07]">
-                        <SampleThumbArt variant={item.art} />
-                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-mono text-white">
-                          {item.meta}
-                        </span>
-                      </div>
-                      <p className="text-[11px] font-medium text-foreground/85 line-clamp-1">
-                        {item.title}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Actual Extension Interface Frame */}
-              <div className="lg:col-span-5 bg-[#0F0F13] flex flex-col">
-                {/* Extension Header */}
-                <div className="px-4 py-3.5 border-b border-border flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <BrandMark size="sm" />
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-foreground truncate">StudioCraft</p>
-                      <p className="text-[11px] text-muted-foreground truncate">
-                        Videos · Ready to download
-                      </p>
-                    </div>
-                  </div>
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-500/12 text-emerald-300 text-[10px] font-medium shrink-0">
-                    Collected
-                  </span>
-                </div>
-
-                {/* Content Tabs & Quiet Counters */}
-                <div className="px-4 py-3 border-b border-border space-y-3">
-                  <div className="grid grid-cols-4 gap-1 p-1 rounded-lg bg-[#16161B] border border-border text-[11px] font-medium">
-                    <span className="py-1 rounded-md text-center bg-foreground text-background">
-                      Videos
-                    </span>
-                    <span className="py-1 rounded-md text-center text-muted-foreground">Shorts</span>
-                    <span className="py-1 rounded-md text-center text-muted-foreground">Live</span>
-                    <span className="py-1 rounded-md text-center text-muted-foreground">All</span>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 text-center">
-                    <div className="rounded-lg bg-[#15151A] border border-border py-2">
-                      <span className="block text-[10px] text-muted-foreground">Collected</span>
-                      <span className="text-xs font-semibold tabular-nums text-foreground">148</span>
-                    </div>
-                    <div className="rounded-lg bg-[#15151A] border border-border py-2">
-                      <span className="block text-[10px] text-muted-foreground">Ready</span>
-                      <span className="text-xs font-semibold tabular-nums text-emerald-400">146</span>
-                    </div>
-                    <div className="rounded-lg bg-[#15151A] border border-border py-2">
-                      <span className="block text-[10px] text-muted-foreground">Selected</span>
-                      <span className="text-xs font-semibold tabular-nums text-foreground">145</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Extension Thumbnail Grid */}
-                <div className="p-3.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5 flex-1">
-                  {HERO_PANEL_ITEMS.map((card) => (
-                    <div
-                      key={card.title}
-                      className={`rounded-lg border overflow-hidden bg-[#15151A] ${
-                        card.selected ? "border-[#DC2626]/80" : "border-border opacity-50"
-                      }`}
-                    >
-                      <div className="relative aspect-video overflow-hidden">
-                        <SampleThumbArt variant={card.art} />
-                        <span
-                          className={`absolute top-1.5 right-1.5 w-4 h-4 rounded-[4px] flex items-center justify-center border ${
-                            card.selected
-                              ? "bg-[#DC2626] border-[#DC2626] text-white"
-                              : "bg-black/50 border-white/65 text-transparent"
-                          }`}
-                        >
-                          <Check className="w-2.5 h-2.5 stroke-[3]" aria-hidden="true" />
-                        </span>
-                        <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 text-[9px] font-mono text-white">
-                          {card.res}
-                        </span>
-                      </div>
-                      <p className="px-2 py-1.5 text-[10px] text-foreground/85 truncate">
-                        {card.title}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Extension Download Footer */}
-                <div className="px-4 py-3.5 border-t border-border bg-[#0C0C0F] space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="text-muted-foreground">Quality</span>
-                    <span className="font-medium text-foreground">Best Available · JPG</span>
-                  </div>
-
-                  <Link
-                    href="#showcase"
-                    className="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-lg bg-foreground text-background text-xs font-semibold hover:bg-neutral-200 transition-colors"
-                  >
-                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Download 145 thumbnails</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
+          <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-y-2 sm:gap-x-8 text-xs tracking-wide text-muted-foreground">
+            <span>Bulk collection</span>
+            <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-white/20" aria-hidden="true" />
+            <span>Flexible image quality</span>
+            <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-white/20" aria-hidden="true" />
+            <span>One clean download</span>
           </div>
         </div>
       </div>

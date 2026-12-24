@@ -14,28 +14,26 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const Comp = asChild ? Slot : "button"
 
     const variants = {
-      default:
-        "bg-primary text-primary-foreground hover:bg-neutral-200 shadow-xs",
-      outline:
-        "border border-white/15 bg-white/[0.02] text-foreground hover:bg-white/[0.07] hover:border-white/25",
+      default: "btn-luxury-primary",
+      outline: "btn-luxury-outline",
       ghost:
-        "text-muted-foreground hover:bg-white/[0.06] hover:text-foreground",
-      link: "text-foreground underline-offset-4 hover:underline",
+        "text-muted-foreground hover:text-foreground hover:bg-white/[0.05] transition-colors",
+      link: "text-foreground animated-underline",
       secondary:
-        "bg-secondary text-secondary-foreground border border-border hover:bg-white/[0.08]",
+        "bg-secondary text-secondary-foreground border border-border hover:border-white/20 hover:bg-white/[0.08] transition-all",
     }
 
     const sizes = {
-      default: "h-10 px-4 py-2",
-      sm: "h-9 rounded-lg px-3.5 text-xs",
-      lg: "h-11 rounded-lg px-6 text-sm",
-      icon: "h-9 w-9 rounded-lg",
+      default: "h-10 px-5 py-2 rounded-full text-sm",
+      sm: "h-9 px-4 rounded-full text-xs",
+      lg: "h-12 px-7 rounded-full text-[15px]",
+      icon: "h-9 w-9 rounded-full",
     }
 
     return (
       <Comp
         className={cn(
-          "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer",
+          "inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium tracking-[-0.01em] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-45 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer",
           variants[variant],
           sizes[size],
           className
