@@ -1,0 +1,21 @@
+/*
+ * ThumbBatch Shared Design Tokens — Bold & Powerful Brand Identity
+ * Canonical 5-color palette shared across the Chrome Extension (popup + side panel)
+ * and synchronized with web/src/app/globals.css.
+ */
+
+:root {
+  /* Core Palette */
+  --tb-crimson: #B5122A;
+  --tb-jet: #111111;
+  --tb-ivory: #F5F0E6;
+  --tb-charcoal: #343434;
+  --tb-burgundy: #800020;
+
+  /* Shared Gradients & Elevation */
+  --tb-cta-gradient: linear-gradient(180deg, #B5122A 0%, #800020 100%);
+  --tb-cta-gradient-hover: linear-gradient(180deg, #C91731 0%, #8F0426 100%);
+  --tb-progress-gradient: linear-gradient(90deg, #800020 0%, #B5122A 100%);
+  --tb-cta-shadow: 0 1px 0 0 rgba(245, 240, 230, 0.22) inset, 0 8px 20px -8px rgba(181, 18, 42, 0.52);
+  --tb-cta-shadow-hover: 0 1px 0 0 rgba(245, 240, 230, 0.3) inset, 0 12px 24px -8px rgba(181, 18, 42, 0.65);
+}

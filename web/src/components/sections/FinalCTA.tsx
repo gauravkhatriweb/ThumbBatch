@@ -26,24 +26,24 @@ export function FinalCTA() {
       className="relative py-28 sm:py-36 px-4 sm:px-6 overflow-hidden"
       style={{
         background:
-          "linear-gradient(180deg, #001B29 0%, #00273C 55%, #001622 100%)",
+          "linear-gradient(180deg, #111111 0%, #161012 58%, #0B0B0B 100%)",
       }}
     >
-      {/* Rising Molten Lava & Flag Red horizon lighting */}
+      {/* Rising Burgundy & Crimson Red closing ember horizon */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[720px] h-[320px] rounded-full blur-[135px]"
+        className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 w-[740px] h-[330px] rounded-full blur-[135px]"
         style={{
           background:
-            "radial-gradient(ellipse at center, rgba(193, 18, 31, 0.24) 0%, rgba(120, 0, 0, 0.16) 45%, transparent 76%)",
+            "radial-gradient(ellipse at center, rgba(181, 18, 42, 0.28) 0%, rgba(128, 0, 32, 0.20) 45%, transparent 76%)",
         }}
       />
 
       <div className="relative max-w-4xl mx-auto">
         <Reveal className="text-center max-w-2xl mx-auto">
-          <h2 className="text-4xl sm:text-6xl font-semibold tracking-[-0.04em] leading-[1.03] text-papaya-whip text-balance">
+          <h2 className="text-4xl sm:text-6xl font-semibold tracking-[-0.04em] leading-[1.03] text-ivory text-balance">
             A{" "}
-            <span className="font-editorial text-[1.12em] tracking-[-0.01em] text-papaya-whip">
+            <span className="font-editorial text-[1.12em] tracking-[-0.01em] text-ivory">
               simpler
             </span>{" "}
             way to collect thumbnails.
@@ -73,7 +73,7 @@ export function FinalCTA() {
               >
                 <span>View on GitHub</span>
                 <ArrowUpRight
-                  className="w-4 h-4 text-steel-blue transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="w-4 h-4 text-muted-foreground transition-transform duration-300 group-hover:text-ivory group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
                 />
               </Link>
@@ -82,11 +82,11 @@ export function FinalCTA() {
         </Reveal>
 
         {/* Refined 3-Step Installation Strip */}
-        <Reveal delayMs={130} className="mt-16 pt-12 border-t border-steel-blue/25 max-w-3xl mx-auto space-y-7">
+        <Reveal delayMs={130} className="mt-16 pt-12 border-t border-charcoal max-w-3xl mx-auto space-y-7">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {INSTALL_STEPS.map((item) => (
               <div key={item.step} className="space-y-2.5">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-molten-lava/90 border border-flag-red/55 font-mono text-[11px] font-medium tracking-[0.14em] text-papaya-whip">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-burgundy border border-crimson/65 font-mono text-[11px] font-medium tracking-[0.14em] text-ivory">
                   {item.step}
                 </span>
                 <p className="text-sm text-muted-foreground leading-relaxed">{item.text}</p>

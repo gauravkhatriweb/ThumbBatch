@@ -24,47 +24,47 @@ export function PrivacyOpenSource() {
   return (
     <section
       id="privacy"
-      className="relative py-28 sm:py-36 px-4 sm:px-6 border-y border-steel-blue/30 bg-papaya-whip text-deep-space overflow-hidden"
+      className="relative py-28 sm:py-36 px-4 sm:px-6 border-y border-charcoal/25 bg-ivory text-jet overflow-hidden"
     >
-      {/* Subtle Flag Red top hairline & gentle Steel Blue coastal corner tint */}
+      {/* Crisp Crimson top hairline & subtle Burgundy corner warmth */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[560px] h-px bg-gradient-to-r from-transparent via-flag-red/50 to-transparent"
+        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[560px] h-px bg-gradient-to-r from-transparent via-crimson/65 to-transparent"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 -right-24 w-[480px] h-[480px] rounded-full blur-[110px]"
+        className="pointer-events-none absolute -bottom-36 -right-24 w-[480px] h-[480px] rounded-full blur-[120px]"
         style={{
           background:
-            "radial-gradient(circle at center, rgba(102, 155, 188, 0.22) 0%, transparent 72%)",
+            "radial-gradient(circle at center, rgba(128, 0, 32, 0.14) 0%, transparent 72%)",
         }}
       />
 
       <div className="relative max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         <Reveal className="lg:col-span-5">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-molten-lava mb-5">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-burgundy mb-5">
             Privacy &amp; Open Source
           </p>
 
-          <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] leading-[1.06] text-deep-space text-balance">
+          <h2 className="text-3xl sm:text-5xl font-semibold tracking-[-0.035em] leading-[1.06] text-jet text-balance">
             Free to use.
             <br />
-            <span className="font-editorial text-[1.1em] tracking-[-0.01em] text-flag-red">
+            <span className="font-editorial text-[1.1em] tracking-[-0.01em] text-crimson">
               Open
             </span>{" "}
             to everyone.
           </h2>
 
-          <p className="mt-5 text-[15px] text-deep-space/80 leading-relaxed max-w-sm">
+          <p className="mt-5 text-[15px] text-charcoal leading-relaxed max-w-sm">
             Lightweight software designed with respect for your time and your privacy.
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-5">
             <Button
               size="default"
-              variant="ocean"
+              variant="jet"
               asChild
-              className="group px-6 focus-visible:ring-deep-space focus-visible:ring-offset-papaya-whip"
+              className="group px-6 focus-visible:ring-jet focus-visible:ring-offset-ivory"
             >
               <Link
                 href="https://github.com/gauravkhatriweb/ThumbBatch"
@@ -73,7 +73,7 @@ export function PrivacyOpenSource() {
               >
                 <span>View on GitHub</span>
                 <ArrowUpRight
-                  className="w-4 h-4 text-steel-blue transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  className="w-4 h-4 text-ivory/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                   aria-hidden="true"
                 />
               </Link>
@@ -83,14 +83,14 @@ export function PrivacyOpenSource() {
               href="https://github.com/gauravkhatriweb/ThumbBatch/blob/main/LICENSE"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-semibold text-molten-lava hover:text-flag-red transition-colors animated-underline focus-visible:outline-deep-space"
+              className="text-xs font-semibold text-burgundy hover:text-crimson transition-colors animated-underline focus-visible:outline-jet"
             >
               Read MIT License
             </Link>
           </div>
         </Reveal>
 
-        <div className="lg:col-span-7 divide-y divide-deep-space/15">
+        <div className="lg:col-span-7 divide-y divide-charcoal/20">
           {PRINCIPLES.map((item, idx) => (
             <Reveal key={item.title} delayMs={idx * 95}>
               <div
@@ -102,10 +102,10 @@ export function PrivacyOpenSource() {
                       : "py-8"
                 }
               >
-                <h3 className="text-lg font-semibold tracking-[-0.02em] text-deep-space mb-2">
+                <h3 className="text-lg font-semibold tracking-[-0.02em] text-jet mb-2">
                   {item.title}
                 </h3>
-                <p className="text-[15px] text-deep-space/80 leading-relaxed">
+                <p className="text-[15px] text-charcoal leading-relaxed">
                   {item.description}
                 </p>
               </div>

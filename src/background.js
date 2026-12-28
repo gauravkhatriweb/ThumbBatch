@@ -253,18 +253,18 @@ function updateActionBadge() {
 
     if (session.exportState.active) {
       chrome.action.setBadgeText({ text: 'ZIP' });
-      chrome.action.setBadgeBackgroundColor({ color: '#2563eb' });
+      chrome.action.setBadgeBackgroundColor({ color: '#800020' });
     } else if (active) {
       const count = session.counts.discovered;
       chrome.action.setBadgeText({ text: count > 999 ? '999+' : String(count) });
-      chrome.action.setBadgeBackgroundColor({ color: '#dc2626' });
+      chrome.action.setBadgeBackgroundColor({ color: '#B5122A' });
     } else if (session.status === SCAN_STATUS.PAUSED || session.status === SCAN_STATUS.LIMIT_REACHED) {
       chrome.action.setBadgeText({ text: 'II' });
-      chrome.action.setBadgeBackgroundColor({ color: '#d97706' });
+      chrome.action.setBadgeBackgroundColor({ color: '#8E4A08' });
     } else if (session.counts.discovered > 0 && (session.status === SCAN_STATUS.COMPLETED || session.status === SCAN_STATUS.COMPLETED_STALLED)) {
       const count = session.counts.discovered;
       chrome.action.setBadgeText({ text: count > 999 ? '999+' : String(count) });
-      chrome.action.setBadgeBackgroundColor({ color: '#10b981' });
+      chrome.action.setBadgeBackgroundColor({ color: '#0F6A4A' });
     } else {
       chrome.action.setBadgeText({ text: '' });
     }

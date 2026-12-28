@@ -25,7 +25,7 @@ const instrumentSerif = Instrument_Serif({
 const SITE_URL = "https://thumb-batch.vercel.app";
 
 export const viewport: Viewport = {
-  themeColor: "#003049",
+  themeColor: "#111111",
   colorScheme: "dark",
 };
 
@@ -117,10 +117,10 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} dark`}
     >
-      <body className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-[#C1121F]/40 selection:text-[#FDF0D5]">
+      <body className="min-h-screen bg-background text-foreground font-sans antialiased selection:bg-crimson/45 selection:text-ivory">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[#FDF0D5] focus:text-[#003049] focus:text-sm focus:font-semibold"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-ivory focus:text-jet focus:text-sm focus:font-semibold"
         >
           Skip to main content
         </a>
