@@ -402,6 +402,14 @@
     padding-top: 2rem;
     padding-bottom: 2rem;
   }
+  .story-top-rail,
+  .story-bottom-rail,
+  .story-track-wrap {
+    position: relative !important;
+    inset: auto !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
   .story-track {
     width: auto !important;
     max-width: 66rem;
@@ -420,7 +428,8 @@
     text-align: center;
   }
   .story-edge-mask,
-  .story-scroll-cue {
+  .story-scroll-cue,
+  .story-portal-layer {
     display: none !important;
   }
   .story-progress-bar {
