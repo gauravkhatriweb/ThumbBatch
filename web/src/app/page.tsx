@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/sections/Navbar"
 import { Hero } from "@/components/sections/Hero"
+import { StoryFlow } from "@/components/sections/StoryFlow"
 import { Benefits } from "@/components/sections/Benefits"
 import { PrivacyOpenSource } from "@/components/sections/PrivacyOpenSource"
 import { FinalCTA } from "@/components/sections/FinalCTA"
@@ -11,6 +12,7 @@ export default function Home() {
       <Navbar />
       <main id="main-content" className="flex-1">
         <Hero />
+        <StoryFlow />
         <Benefits />
         <PrivacyOpenSource />
         <FinalCTA />
